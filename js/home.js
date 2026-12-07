@@ -707,21 +707,75 @@
     </div>`;
   }
 
-  /** @param {LunchGroupStatus} group */
-  function lunchGroupMarkup(group) {
-    const shown =
-      (group.activePhase === "class" ? group.classPhase : group.lunch) ||
-      group.lunch ||
-      group.classPhase;
-    if (!shown) return "";
-    const buildings = group.buildings
-      ? `<span class="fact-note">${escapeHtml(group.buildings)}</span>`
+  function bellFactRow(label, time, state, note) {
+    const noteHtml = note
+      ? `<span class="fact-note">${escapeHtml(note)}</span>`
       : "";
-    return `<div class="fact-row${shown.active ? " is-active" : ""}">
-      <span class="fact-label">Lunch ${escapeHtml(group.track)}</span>
-      <span class="fact-time">${escapeHtml(shown.label)} · ${escapeHtml(shown.times)}</span>
-      ${buildings}
+    return `<div class="fact-row${state}">
+      <span class="fact-main">
+        <span class="fact-label">${escapeHtml(label)}</span>
+        ${noteHtml}
+      </span>
+      <span class="fact-time">${escapeHtml(time)}</span>
     </div>`;
+  }
+
+  function bellDaySchedule(dayType, now) {
+    const rows = (bellByDayType.get(dayType) || []).filter((row) => row.endMin > row.startMin);
+    if (!rows.length) return { html: "", spoken: "" };
+
+    const midPeriod = dayType === "blue" ? "Period 7" : dayType === "white" ? "Period 3" : "";
+    /** @type {{ start: number, end: number, label: string, time: string, note: string, active: boolean }[]} */
+    const entries = [];
+
+    rows
+      .filter((row) => !row.lunchTrack)
+      .forEach((row) => {
+        entries.push({
+          start: row.startMin,
+          end: row.endMin,
+          label: row.label,
+          time: `${compactClock(row.startMin)}–${compactClock(row.endMin)}`,
+          note: "",
+          active: now >= row.startMin && now < row.endMin,
+        });
+      });
+
+    ["A", "B"].forEach((track) => {
+      const trackRows = rows.filter((row) => row.lunchTrack === track);
+      if (!trackRows.length) return;
+      const group = lunchTrackGroup(track, trackRows, now, midPeriod || `Lunch ${track}`);
+      const shown =
+        (group.activePhase === "class" ? group.classPhase : group.activePhase === "lunch" ? group.lunch : null) ||
+        group.lunch ||
+        group.classPhase;
+      if (!shown) return;
+      const buildings = String(group.buildings || "").trim();
+      const phaseNote = shown.kind === "class" ? shown.label : "";
+      entries.push({
+        start: shown.startMin,
+        end: shown.endMin,
+        label: `Lunch ${track}`,
+        time: `${compactClock(shown.startMin)}–${compactClock(shown.endMin)}`,
+        note: [phaseNote, buildings].filter(Boolean).join(" · "),
+        active: Boolean(shown.active),
+      });
+    });
+
+    entries.sort((a, b) => a.start - b.start || a.label.localeCompare(b.label));
+    const next = entries.find((entry) => entry.start > now);
+    const html = `<div class="bubble-facts">${entries
+      .map((entry) => {
+        const past = entry.end <= now;
+        const isNext = !entry.active && next && entry.start === next.start && entry.label === next.label;
+        const state = entry.active ? " is-active" : isNext ? " is-next" : past ? " is-off" : "";
+        return bellFactRow(entry.label, entry.time, state, entry.note);
+      })
+      .join("")}</div>`;
+    const spoken = entries
+      .map((entry) => `${entry.label} ${entry.time}${entry.note ? `, ${entry.note}` : ""}`)
+      .join(". ");
+    return { html, spoken };
   }
 
   function renderDayBubble(info) {
@@ -1142,16 +1196,6 @@
     showEggToast(msg);
   }
 
-  function isBellOffDuty() {
-    const parts = easternParts();
-    if (parts.weekday === "Saturday" || parts.weekday === "Sunday") return true;
-    const now = easternMinutesNow();
-    if (now < 7 * 60 || now >= 16 * 60) return true;
-    const dt = currentDayInfo?.dayType;
-    if (!dt || dt === "closed" || dt === "planning") return true;
-    return false;
-  }
-
   function wireEasterEggs() {
     const logo = document.querySelector(".brand .logo");
     let logoTaps = 0;
@@ -1296,11 +1340,8 @@
       if (bellEyebrow) bellEyebrow.textContent = text.prefix ? `${text.prefix} · Lunch` : "Lunch";
       const until = paintBellCountdown(text.next, "Lunch");
       if (!text.next && bellNext) bellNext.textContent = "Both lunch groups";
-      if (bellDetail) {
-        bellDetail.innerHTML = `<div class="lunch-groups">${text.groups
-          .map(lunchGroupMarkup)
-          .join("")}</div>`;
-      }
+      const schedule = bellDaySchedule(currentDayInfo?.dayType, easternMinutesNow());
+      if (bellDetail) bellDetail.innerHTML = schedule.html;
       spoken = text.groups
         .map((g) => {
           const lunchPart = g.lunch ? `${g.lunch.label} ${g.lunch.times}` : "";
@@ -1317,15 +1358,9 @@
       if (bellEyebrow) bellEyebrow.textContent = text.eyebrow || "Now";
       const until = paintBellCountdown(text.next, text.title || "Now");
       if (!text.next && bellNext) bellNext.textContent = text.times || "";
-      if (bellDetail) {
-        bellDetail.innerHTML =
-          text.next && text.title
-            ? `<p class="bell-current"><span class="bell-current-title">${escapeHtml(
-                text.title
-              )}</span><span class="bell-current-times">${escapeHtml(text.times || "")}</span></p>`
-            : "";
-      }
-      spoken = [text.eyebrow, text.title, text.times, until].filter(Boolean).join(". ");
+      const schedule = bellDaySchedule(currentDayInfo?.dayType, easternMinutesNow());
+      if (bellDetail) bellDetail.innerHTML = schedule.html;
+      spoken = [text.eyebrow, text.title, text.times, until, schedule.spoken].filter(Boolean).join(". ");
     } else {
       const line = typeof text === "string" ? text : "No bell schedule";
       if (bellEyebrow) bellEyebrow.textContent = "Bell";
@@ -1796,15 +1831,7 @@
   function wireBellModal() {
     if (!bellBubble || !bellModal) return;
 
-    const tryOpenBell = () => {
-      if (isBellOffDuty()) {
-        showEggToast("Bell’s off duty. Go home.");
-        return;
-      }
-      openBellModal();
-    };
-
-    bellBubble.addEventListener("click", () => tryOpenBell());
+    bellBubble.addEventListener("click", () => openBellModal());
 
     bellModal.querySelectorAll("[data-bell-close]").forEach((el) => {
       el.addEventListener("click", () => closeBellModal());
@@ -1828,11 +1855,23 @@
     return "Closed";
   }
 
-  function mediaDetailLine(status) {
-    if (status.tone === "open") return status.detail ? `Walk in · ${status.detail}` : "Walk in now";
-    if (status.tone === "soon") return status.detail || "Opens later";
+  function mediaDetailLine(status, focus, nowMin) {
+    if (status.tone === "open" && focus) {
+      const left = Math.max(1, focus.row.endMin - nowMin);
+      return `${left} min left`;
+    }
+    if (status.tone === "soon" && focus && focus.row.startMin != null) {
+      return `Opens ${formatMinutes(focus.row.startMin)}`;
+    }
     if (status.tone === "reserved") return "A class has the room";
     return status.title || "Closed";
+  }
+
+  function compactClock(min) {
+    let hour = Math.floor(min / 60);
+    const minute = min % 60;
+    hour = hour % 12 || 12;
+    return `${hour}:${String(minute).padStart(2, "0")}`;
   }
 
   function mediaWindowRows(dayType) {
@@ -1855,14 +1894,34 @@
     return null;
   }
 
-  function mediaFactMarkup(focus) {
-    if (!focus) return "";
-    const time = mediaStatusEngine.formatRange(focus.row.startMin, focus.row.endMin);
-    const label = focus.active ? focus.row.label : `Next · ${focus.row.label}`;
-    return `<div class="fact-row${focus.active ? " is-active" : ""}">
-      <span class="fact-label">${escapeHtml(label)}</span>
+  function mediaScheduleMarkup(dayType, nowMin) {
+    if (dayType === "closed" || dayType === "unknown") return "";
+    const rows = mediaWindowRows(dayType);
+    if (!rows.length) return "";
+    const timed = rows.filter(
+      (row) => row.kind === "walkin" && row.startMin != null && row.endMin != null
+    );
+    const next = timed.find((row) => row.startMin > nowMin);
+    return rows
+      .map((row) => {
+        const hasTime = row.kind === "walkin" && row.startMin != null && row.endMin != null;
+        if (!hasTime) {
+          return `<div class="fact-row is-off">
+      <span class="fact-label">${escapeHtml(row.label)}</span>
+      <span class="fact-time">Closed</span>
+    </div>`;
+        }
+        const current = nowMin >= row.startMin && nowMin < row.endMin;
+        const isNext = !current && next && row.id === next.id;
+        const past = row.endMin <= nowMin;
+        const state = current ? " is-active" : isNext ? " is-next" : past ? " is-off" : "";
+        const time = `${compactClock(row.startMin)}–${compactClock(row.endMin)}`;
+        return `<div class="fact-row${state}">
+      <span class="fact-label">${escapeHtml(row.label)}</span>
       <span class="fact-time">${escapeHtml(time)}</span>
     </div>`;
+      })
+      .join("");
   }
 
   function mediaCalendarDayType(isoDate) {
@@ -1882,25 +1941,23 @@
     const status = mediaStatusEngine.computeStatus(dayType, nowMin, parts.isoDate);
     mediaBubble.dataset.tone = status.tone;
     const focus = mediaFocusRow(dayType, nowMin);
+    const schedule = mediaScheduleMarkup(dayType, nowMin);
     if (mediaBubblePill) mediaBubblePill.textContent = mediaStatusPillLabel(status);
     if (mediaBubbleDetail) {
-      if (status.tone === "open" && focus) {
-        mediaBubbleDetail.textContent = `${focus.row.label} · ${mediaStatusEngine.formatRange(
-          focus.row.startMin,
-          focus.row.endMin
-        )}`;
-      } else {
-        mediaBubbleDetail.textContent = mediaDetailLine(status);
-      }
+      mediaBubbleDetail.textContent = mediaDetailLine(status, focus, nowMin);
     }
-    if (mediaBubbleFacts) {
-      const showNext = status.tone !== "open" && focus && !focus.active;
-      mediaBubbleFacts.innerHTML = showNext ? mediaFactMarkup(focus) : "";
-    }
-    const why = [status.title, status.detail].filter(Boolean).join(". ");
+    if (mediaBubbleFacts) mediaBubbleFacts.innerHTML = schedule;
+    const windows = mediaWindowRows(dayType)
+      .map((row) =>
+        row.kind === "walkin" && row.startMin != null && row.endMin != null
+          ? `${row.label} ${mediaStatusEngine.formatRange(row.startMin, row.endMin)}`
+          : `${row.label} closed`
+      )
+      .join(", ");
+    const why = mediaDetailLine(status, focus, nowMin);
     mediaBubble.setAttribute(
       "aria-label",
-      `Media Center: ${mediaStatusPillLabel(status)}. ${why}. View full hours.`
+      `Media Center: ${mediaStatusPillLabel(status)}. ${why}.${windows ? ` Walk-in hours: ${windows}.` : ""} View full hours.`
     );
   }
 

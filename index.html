@@ -845,8 +845,8 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      min-height: 1.35rem;
-      margin: 0.15rem 0 0.55rem;
+      min-height: 1.15rem;
+      margin: 0.1rem 0 0.15rem;
       max-width: 100%;
       font-size: 0.74rem;
       font-weight: 700;
@@ -910,9 +910,42 @@
       line-height: 1.25;
     }
 
+    #media-bubble .bubble-facts {
+      flex: 1;
+      justify-content: stretch;
+      gap: 0.32rem;
+      margin: 0.15rem 0 0.4rem;
+    }
+
+    #media-bubble .fact-row {
+      flex: 1 1 0;
+      flex-direction: row;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.28rem 0.55rem;
+      text-align: left;
+    }
+
     #media-bubble .fact-label,
     #media-bubble .fact-time {
       color: #fff;
+    }
+
+    #media-bubble .fact-label {
+      letter-spacing: 0.04em;
+      text-align: left;
+    }
+
+    #media-bubble .fact-time {
+      flex: 0 0 auto;
+      font-size: 0.7rem;
+    }
+
+    #media-bubble .fact-row.is-next {
+      background: rgba(255, 255, 255, 0.28);
+      border-color: rgba(255, 255, 255, 0.4);
+      opacity: 1;
     }
 
     #media-bubble .fact-row.is-off {
@@ -1110,14 +1143,26 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      min-height: 1.35rem;
-      margin: 0.15rem 0 0.55rem;
+      min-height: 1.15rem;
+      margin: 0.1rem 0 0.15rem;
       width: 100%;
       font-size: 0.74rem;
       font-weight: 700;
       line-height: 1.3;
       text-align: center;
       color: rgba(255, 255, 255, 0.94);
+    }
+
+    #bell-bubble .bell-detail {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      min-height: 0;
+    }
+
+    #bell-bubble .bell-detail:empty {
+      display: none;
     }
 
     #bell-bubble .bell-current {
@@ -1184,9 +1229,31 @@
 
     #bell-bubble .lunch-groups,
     #bell-bubble .bubble-facts {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: stretch;
       width: 100%;
-      gap: 0.28rem;
-      margin-bottom: 0.4rem;
+      gap: 0.32rem;
+      margin: 0.15rem 0 0.4rem;
+    }
+
+    #bell-bubble .fact-row {
+      flex: 1 1 0;
+      flex-direction: row;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.28rem 0.5rem;
+      text-align: left;
+    }
+
+    #bell-bubble .fact-main {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      min-width: 0;
+      gap: 0.02rem;
     }
 
     #bell-bubble .fact-label,
@@ -1195,8 +1262,39 @@
       color: #fff;
     }
 
+    #bell-bubble .fact-label {
+      letter-spacing: 0.04em;
+      text-align: left;
+    }
+
+    #bell-bubble .fact-time {
+      flex: 0 0 auto;
+      font-size: 0.7rem;
+    }
+
+    #bell-bubble .fact-note {
+      font-size: 0.58rem;
+      font-weight: 650;
+      letter-spacing: 0;
+      text-transform: none;
+      line-height: 1.15;
+      opacity: 0.9;
+    }
+
+    #bell-bubble .fact-row.is-next {
+      background: rgba(255, 255, 255, 0.28);
+      border-color: rgba(255, 255, 255, 0.4);
+      opacity: 1;
+    }
+
+    #bell-bubble .fact-row.is-off {
+      opacity: 0.55;
+    }
+
     #bell-bubble .fact-row.is-active {
       background: rgba(255, 255, 255, 0.94);
+      border-color: transparent;
+      opacity: 1;
     }
 
     #bell-bubble .fact-row.is-active .fact-label,
@@ -3430,7 +3528,7 @@
   </div>
 
   <script src="js/flhs-media-center-status.js?v=2" defer></script>
-  <script src="js/home.js?v=103" defer></script>
+  <script src="js/home.js?v=110" defer></script>
   <script>
     if ("serviceWorker" in navigator) {
       window.addEventListener("load", () => {
