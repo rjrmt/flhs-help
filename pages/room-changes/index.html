@@ -1,966 +1,581 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8" />
+  <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
-  <meta http-equiv="Pragma" content="no-cache" />
-  <meta http-equiv="Expires" content="0" />
-  <title>FLHS Testing | Room Changes</title>
-  <meta name="description" content="Classroom relocations for test days — FLHS Testing" />
+  <meta name="description" content="FLHS room changes — see where a class moved during testing." />
   <meta name="theme-color" content="#9eb8dc" />
-  <meta name="apple-mobile-web-app-title" content="FLHS Testing" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="FLHS Help" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <title>Room Changes | FLHSHelp</title>
+  <link rel="manifest" href="../../manifest.webmanifest" />
   <link rel="icon" type="image/png" sizes="192x192" href="../../assets/icons/icon-192.png" />
+  <link rel="icon" type="image/png" sizes="512x512" href="../../assets/icons/icon-512.png" />
   <link rel="apple-touch-icon" href="../../assets/icons/apple-touch-icon.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="../../assets/theme.css" />
   <style>
-    .board-stage { width: min(100%, 38rem); }
-    .date-nav {
-      margin-top: 0.65rem;
-      margin-bottom: 0.35rem;
-      text-align: center;
+    :root {
+      --navy: #002366;
+      --royal: #0056b3;
+      --ink-900: #002366;
+      --ink-700: #1a3a6e;
+      --ink-500: #3d5680;
+      --ink-400: #5a7194;
+      --border: rgba(197, 204, 216, 0.65);
+      --shadow: 0 28px 64px rgba(0, 35, 102, 0.22), 0 10px 24px rgba(0, 35, 102, 0.12);
+      --radius-xl: 1.75rem;
+    }
+
+    *,
+    *::before,
+    *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { height: 100%; }
+
+    body {
+      min-height: 100%;
+      font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+      color: var(--ink-900);
+      background: #9eb8dc;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .page {
+      position: relative;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+      background:
+        radial-gradient(ellipse 95% 70% at 6% -12%, rgba(0, 86, 179, 0.38), transparent 58%),
+        radial-gradient(ellipse 80% 60% at 98% 0%, rgba(0, 35, 102, 0.32), transparent 55%),
+        radial-gradient(ellipse 70% 50% at 48% 108%, rgba(0, 86, 179, 0.28), transparent 62%),
+        linear-gradient(168deg, #b7cce8 0%, #9eb8dc 42%, #7fa3d0 78%, #6d94c4 100%);
+    }
+
+    .page::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image:
+        radial-gradient(circle at 20% 30%, rgba(255, 255, 255, 0.42) 0 1px, transparent 1.5px),
+        radial-gradient(circle at 80% 60%, rgba(197, 204, 216, 0.5) 0 1px, transparent 1.5px);
+      background-size: 48px 48px, 64px 64px;
+      opacity: 0.4;
+      pointer-events: none;
+    }
+
+    main {
+      position: relative;
+      z-index: 1;
+      flex: 1;
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      padding: clamp(1.25rem, 3.5vw, 2.5rem);
+    }
+
+    .board-stage {
+      width: min(100%, 36rem);
+      animation: rise-in 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .board {
       width: 100%;
-    }
-    .date-nav-label {
-      font-size: 0.7rem;
-      text-transform: uppercase;
-      letter-spacing: 0.1em;
-      color: var(--ink-400);
-      margin-bottom: 0.45rem;
-      font-weight: 700;
-    }
-    .date-nav-buttons {
-      display: flex;
-      justify-content: center;
-      gap: 0.5rem;
-      flex-wrap: wrap;
-    }
-    .date-pill {
-      display: inline-flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      min-width: 7.5rem;
-      padding: 0.55rem 0.9rem;
-      border-radius: 999px;
-      border: 1.5px solid rgba(0, 35, 102, 0.28);
-      background: linear-gradient(180deg, #ffffff 0%, #eef4ff 100%);
-      color: var(--navy);
-      font-size: 0.75rem;
-      font-weight: 600;
-      text-decoration: none;
-      cursor: pointer;
-      transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 1), 0 8px 18px rgba(0, 35, 102, 0.12);
-    }
-    .date-pill:hover {
-      transform: translateY(-1px);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 1), 0 12px 24px rgba(0, 35, 102, 0.18);
-    }
-    .date-pill.active {
-      background: linear-gradient(165deg, var(--royal) 0%, var(--navy) 100%);
-      color: #fff;
-      border-color: rgba(0, 35, 102, 0.45);
-    }
-    .date-pill-day {
-      font-family: "Outfit", system-ui, sans-serif;
-      font-size: 0.88rem;
-      font-weight: 800;
-      letter-spacing: 0.02em;
-    }
-    .date-pill-caption {
-      font-size: 0.65rem;
-      opacity: 0.85;
-      margin-top: 0.1rem;
-    }
-    .date-display {
-      display: block;
-      padding: 0.85rem 0;
-      background: transparent;
-      border-top: 2px solid rgba(0, 35, 102, 0.18);
-      border-bottom: 2px solid rgba(0, 35, 102, 0.18);
-      font-family: "Outfit", system-ui, sans-serif;
-      font-size: clamp(1.15rem, 4vw, 1.45rem);
-      font-weight: 800;
-      color: var(--navy);
-      margin: 1rem 0 0;
-      letter-spacing: 0.04em;
-      text-transform: uppercase;
-    }
-    .date-display::before {
-      content: "📅 ";
-      font-size: 1.15em;
-    }
-    .info {
-      padding: 0.75rem 1rem;
-      background: rgba(0, 86, 179, 0.08);
-      border: 1px solid rgba(0, 86, 179, 0.2);
-      border-radius: var(--radius-sm);
-      font-size: 0.82rem;
-      color: var(--ink-700);
-      margin: 1.15rem 0 1.35rem;
+      padding: clamp(1.35rem, 4vw, 2rem) clamp(1rem, 3.5vw, 1.6rem) clamp(1.2rem, 3vw, 1.6rem);
+      border-radius: var(--radius-xl);
+      border: 1px solid var(--border);
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.92) 0%, rgba(244, 248, 255, 0.84) 100%);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.98),
+        var(--shadow);
       text-align: center;
-      line-height: 1.5;
+    }
+
+    .logo {
+      width: clamp(4rem, 15vw, 4.8rem);
+      height: auto;
+      display: block;
+      margin: 0 auto 0.65rem;
+    }
+
+    h1 {
+      font-family: "Outfit", system-ui, sans-serif;
+      font-size: clamp(1.5rem, 5vw, 1.85rem);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      color: var(--navy);
+      margin-bottom: 0.35rem;
+    }
+
+    .lead {
+      font-size: 0.9rem;
       font-weight: 500;
+      line-height: 1.45;
+      color: var(--ink-500);
+      margin-bottom: 0.95rem;
+      text-wrap: balance;
     }
-    .rooms {
+
+    .day-switch {
       display: flex;
-      flex-direction: column;
-      gap: 0.9rem;
-      margin-bottom: 1.35rem;
+      gap: 0.45rem;
+      margin-bottom: 0.75rem;
     }
-    .room-card {
-      background: linear-gradient(165deg, rgba(255, 255, 255, 0.82) 0%, rgba(236, 244, 255, 0.58) 100%);
-      border: 1.5px solid rgba(0, 35, 102, 0.14);
-      border-radius: var(--radius-md);
-      padding: 1rem 0.95rem 0.95rem;
-      transition: border-color 0.2s ease, box-shadow 0.2s ease;
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 8px 18px rgba(0, 35, 102, 0.08);
+
+    .day-btn {
+      flex: 1;
+      min-width: 0;
+      border: 1.5px solid rgba(0, 35, 102, 0.16);
+      background: rgba(255, 255, 255, 0.7);
+      border-radius: 0.9rem;
+      padding: 0.55rem 0.65rem 0.5rem;
+      font-family: inherit;
+      cursor: pointer;
     }
-    .room-card:hover {
-      border-color: rgba(0, 35, 102, 0.28);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95), 0 12px 24px rgba(0, 35, 102, 0.14);
+
+    .day-btn strong {
+      display: block;
+      font-family: "Outfit", system-ui, sans-serif;
+      font-size: 0.98rem;
+      font-weight: 800;
+      color: var(--navy);
     }
-    .room-header {
+
+    .day-btn span {
+      display: block;
+      margin-top: 0.08rem;
+      font-size: 0.75rem;
+      font-weight: 650;
+      color: var(--ink-500);
+    }
+
+    .day-btn[aria-pressed="true"] {
+      background: linear-gradient(180deg, #1a4bb8 0%, var(--navy) 100%);
+      border-color: transparent;
+      box-shadow: 0 8px 18px rgba(0, 35, 102, 0.22);
+    }
+
+    .day-btn[aria-pressed="true"] strong,
+    .day-btn[aria-pressed="true"] span { color: #fff; }
+
+    .search-input {
+      width: 100%;
+      height: 2.75rem;
+      margin-bottom: 0.7rem;
+      padding: 0 0.95rem;
+      border-radius: 0.85rem;
+      border: 1.5px solid rgba(0, 35, 102, 0.28);
+      background: rgba(255, 255, 255, 0.95);
+      color: var(--ink-900);
+      font-family: inherit;
+      font-size: 1rem;
+      font-weight: 600;
+    }
+
+    .search-input:focus {
+      outline: none;
+      border-color: #004a9c;
+      box-shadow: 0 0 0 3px rgba(47, 111, 237, 0.22);
+    }
+
+    .sheet-meta {
       display: flex;
       justify-content: space-between;
-      align-items: center;
-      margin-bottom: 0.75rem;
-      flex-wrap: wrap;
-      gap: 0.5rem;
-    }
-    .room-old {
-      font-family: "Outfit", system-ui, sans-serif;
-      font-size: 1rem;
-      font-weight: 700;
-      color: var(--navy);
-    }
-    .teacher {
-      font-size: 0.88rem;
-      color: var(--ink-700);
-      font-weight: 700;
-      letter-spacing: 0.02em;
-    }
-    .arrow {
-      text-align: center;
-      color: var(--royal);
-      margin: 0.45rem 0;
-      font-size: 1.2rem;
-      font-weight: 700;
-    }
-    .room-new {
-      padding: 0.75rem;
-      background: linear-gradient(165deg, var(--royal) 0%, var(--navy) 100%);
-      border-radius: var(--radius-sm);
-      text-align: center;
-      margin-bottom: 0.55rem;
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22);
-    }
-    .new-label {
-      font-size: 0.65rem;
+      gap: 0.75rem;
+      margin-bottom: 0.65rem;
+      font-size: 0.72rem;
+      font-weight: 750;
+      letter-spacing: 0.04em;
       text-transform: uppercase;
-      letter-spacing: 0.1em;
-      color: rgba(255, 255, 255, 0.82);
-      margin-bottom: 0.2rem;
-      font-weight: 600;
+      color: var(--ink-500);
+      text-align: left;
     }
-    .new-room {
+
+    .move-list {
+      display: grid;
+      gap: 0.6rem;
+      text-align: left;
+      margin-bottom: 0.95rem;
+    }
+
+    .move-card {
+      padding: 0.8rem 0.85rem 0.7rem;
+      border-radius: 0.95rem;
+      border: 1.5px solid rgba(0, 35, 102, 0.14);
+      background: #fff;
+      box-shadow: 0 8px 18px rgba(0, 35, 102, 0.06);
+    }
+
+    .move-room {
       font-family: "Outfit", system-ui, sans-serif;
-      font-size: 1.1rem;
+      font-size: 1.28rem;
       font-weight: 800;
-      color: #fff;
+      letter-spacing: -0.03em;
+      color: var(--navy);
+      line-height: 1.1;
     }
-    .periods {
+
+    .move-teacher {
+      margin: 0.1rem 0 0.45rem;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--ink-500);
+    }
+
+    .move-line {
       display: flex;
-      gap: 0.35rem;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 0.75rem;
+      padding-top: 0.38rem;
+      border-top: 1px solid rgba(0, 35, 102, 0.08);
+    }
+
+    .move-line + .move-line { margin-top: 0.32rem; }
+
+    .move-when {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--ink-700);
+      white-space: nowrap;
+    }
+
+    .move-to {
+      font-family: "Outfit", system-ui, sans-serif;
+      font-size: 1.02rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--navy);
+      text-align: right;
+    }
+
+    .status-line {
+      margin-bottom: 0.85rem;
+      font-size: 0.86rem;
+      font-weight: 650;
+      color: var(--ink-500);
+    }
+
+    .board-actions {
+      display: flex;
       flex-wrap: wrap;
-      margin-top: 0.45rem;
       justify-content: center;
+      gap: 0.55rem;
     }
-    .period {
-      padding: 0.25rem 0.6rem;
-      background: rgba(255, 255, 255, 0.2);
-      border-radius: 999px;
-      font-size: 0.7rem;
-      font-weight: 600;
-      color: #fff;
-    }
-    .extra-info {
-      margin-top: 0.75rem;
-      padding: 0.65rem;
-      border-radius: var(--radius-sm);
-    }
-    .extra-info.back {
-      background: #ecfdf5;
-      border: 1.5px solid #10b981;
-      margin-top: 1rem;
-    }
-    .extra-info.back .new-label { color: #065f46; }
-    .extra-info.back .new-room {
-      font-size: 0.9rem;
-      color: #065f46;
-    }
-    .extra-info.back .periods { margin-top: 0.35rem; }
-    .extra-info.back .period {
-      background: #10b981;
-      color: #fff;
-    }
-    .extra-info.alt {
-      background: #fff7ed;
-      border: 1.5px solid #c2410c;
-    }
-    .extra-info.alt .new-label { color: #9a3412; }
-    .extra-info.alt .new-room {
-      font-size: 0.9rem;
-      color: #9a3412;
-    }
-    .extra-info.alt .periods { margin-top: 0.35rem; }
-    .extra-info.alt .period {
-      background: #c2410c;
-      color: #fff;
-    }
-    @keyframes pulse {
-      0%, 100% { opacity: 1; }
-      50% { opacity: 0.5; }
-    }
-    @keyframes spin {
-      to { transform: rotate(360deg); }
-    }
-    .loading-overlay {
-      display: flex;
-      flex-direction: column;
+
+    .home-btn {
+      display: inline-flex;
       align-items: center;
       justify-content: center;
-      padding: 2.5rem 1.25rem;
-      color: var(--ink-500);
-      text-align: center;
-    }
-    .loading-spinner {
-      width: 2.5rem;
-      height: 2.5rem;
-      border: 3px solid rgba(0, 35, 102, 0.15);
-      border-top-color: var(--royal);
-      border-radius: 50%;
-      animation: spin 0.8s linear infinite;
-      margin-bottom: 1rem;
-    }
-    .error-message {
-      padding: 1.15rem;
-      background: #fef2f2;
-      border: 1.5px solid #ef4444;
-      border-radius: var(--radius-md);
-      color: #b91c1c;
-      text-align: center;
-      margin-bottom: 1.35rem;
-    }
-    .error-message .error-icon {
-      font-size: 2rem;
-      margin-bottom: 0.45rem;
-    }
-    .error-message .error-title {
-      font-weight: 700;
-      font-size: 1rem;
-      margin-bottom: 0.45rem;
-    }
-    .error-message .error-details {
-      font-size: 0.88rem;
-      color: var(--ink-500);
-    }
-    .success-message {
-      position: fixed;
-      top: 1.25rem;
-      right: 1.25rem;
-      background: #059669;
-      color: white;
-      padding: 0.75rem 1.15rem;
-      border-radius: var(--radius-sm);
-      box-shadow: var(--shadow-soft);
-      z-index: 1000;
-      font-size: 0.88rem;
-      font-weight: 600;
-      animation: slideIn 0.3s ease;
-    }
-    @keyframes slideIn {
-      from { transform: translateX(100%); opacity: 0; }
-      to { transform: translateX(0); opacity: 1; }
-    }
-    .empty-state {
-      text-align: center;
-      padding: 2.5rem 1.25rem;
-      color: var(--ink-500);
-    }
-    .empty-state-icon {
-      font-size: 2.75rem;
-      margin-bottom: 1rem;
-      opacity: 0.5;
-    }
-    .empty-state-title {
+      gap: 0.45rem;
+      flex: 1 1 8.5rem;
+      max-width: 12.5rem;
+      height: 2.7rem;
+      padding: 0 1.15rem;
+      border-radius: 0.85rem;
+      border: none;
+      background: linear-gradient(180deg, #1a4bb8 0%, var(--navy) 100%);
+      color: #fff;
       font-family: "Outfit", system-ui, sans-serif;
-      font-size: 1.1rem;
+      font-size: 0.95rem;
       font-weight: 700;
+      text-decoration: none;
+    }
+
+    .home-btn svg { width: 1.05rem; height: 1.05rem; }
+
+    .home-btn--ghost {
+      background: rgba(255, 255, 255, 0.85);
       color: var(--navy);
-      margin-bottom: 0.45rem;
+      border: 1.5px solid rgba(0, 35, 102, 0.22);
     }
-    .empty-state-message {
-      font-size: 0.88rem;
-      color: var(--ink-400);
+
+    footer {
+      position: relative;
+      z-index: 1;
+      padding: 0.85rem 1.5rem 1.65rem;
+      text-align: center;
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: rgba(0, 35, 102, 0.78);
     }
-    @media (max-width: 480px) {
-      .date-display { font-size: 1.05rem; padding: 0.7rem 0; }
-      .date-display::before { font-size: 1em; }
-      .room-header { flex-direction: column; align-items: flex-start; }
+
+    footer strong { color: var(--navy); font-weight: 700; }
+    .footer-it-link { color: inherit; text-decoration: none; }
+    .footer-credit { color: var(--navy); font-weight: 700; text-decoration: none; }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    @keyframes rise-in {
+      from { opacity: 0; transform: translateY(14px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
     }
   </style>
 </head>
-<body class="theme-body">
+<body>
   <div class="page">
-    <main class="app-main">
+    <main>
       <div class="board-stage">
-        <div class="board-floor" aria-hidden="true"></div>
-        <div class="container board">
-          <button id="langToggle" class="lang-toggle" aria-label="Switch language / Cambiar idioma" title="English / Español">
-            <span id="langIcon">🇪🇸</span>
-            <span id="langText" data-i18n="spanish">Español</span>
-          </button>
+        <section class="board" aria-labelledby="changes-title">
+          <img class="logo" src="../../assets/brand/logo.png" width="160" height="160" alt="Fort Lauderdale High School" />
+          <h1 id="changes-title">Room Changes</h1>
+          <p class="lead">Classrooms moved for testing. If your class is not listed, stay in your normal room.</p>
 
-          <header class="brand header">
-            <img
-              src="../../assets/flhs-logo.png"
-              alt="Fort Lauderdale High School — Leading the Launch"
-              class="logo"
-              width="640"
-              height="640"
-            />
-            <p class="brand-name">FLHS Testing</p>
-            <h1 class="page-title" data-i18n="room-changes-title">📍 Room Changes</h1>
-            <div class="date-nav" aria-label="Choose test date">
-              <div class="date-nav-label" data-i18n="select-test-day">Select test day</div>
-              <div class="date-nav-buttons" id="datePills" role="tablist"></div>
-            </div>
-            <div class="date-display" id="dateDisplay" data-i18n="loading">Loading…</div>
-          </header>
+          <div class="day-switch" id="day-switch" role="group" aria-label="Testing day"></div>
 
-          <div class="info" data-i18n="room-changes-info">
-            Room changes for selected test days. If your class isn't listed, you stay in your normal room. These match the
-            official room relocation schedule.
+          <label class="sr-only" for="room-query">Search by room or teacher</label>
+          <input class="search-input" id="room-query" type="search" placeholder="Room or teacher" autocomplete="off" enterkeyhint="search" />
+
+          <div class="sheet-meta">
+            <span>Buildings 5, 9 &amp; 17</span>
+            <span id="result-count"></span>
           </div>
+          <p class="status-line" id="status-line" role="status"></p>
+          <div class="move-list" id="move-list"></div>
 
-          <div class="rooms" id="roomsContainer">
-            <!-- dynamic cards -->
+          <div class="board-actions">
+            <a class="home-btn home-btn--ghost" href="../student-locator.html">Test locator</a>
+            <a class="home-btn" href="../../index.html">Home</a>
           </div>
-
-          <div class="btn-back-wrap">
-            <a href="../../index.html" class="btn-back">
-              <span aria-hidden="true">←</span>
-              <span data-i18n="home">Home</span>
-            </a>
-          </div>
-
-          <div class="footer"><span data-i18n="designed-by">designed by</span> <a href="https://www.linkedin.com/in/rjrmt" target="_blank" rel="noopener">RJ</a></div>
-        </div>
+        </section>
       </div>
     </main>
+    <footer>
+      <p>
+        <strong>FLHSHelp.com</strong> · <a class="footer-it-link" href="../it-resources.html">IT Support</a> · Fort Lauderdale High School
+        <br />
+        <a class="footer-credit" href="../meet-rj.html">Designed by IT Specialist RJ</a>
+      </p>
+    </footer>
   </div>
 
-  <script src="../../assets/translations.js"></script>
   <script>
-    (function () {
-      // Language toggle functionality
-      const langToggle = document.getElementById('langToggle');
-      const langIcon = document.getElementById('langIcon');
-      const langText = document.getElementById('langText');
-      
-      function updateLangButton() {
-        if (typeof i18n !== 'undefined') {
-          if (i18n.currentLang === 'es') {
-            langIcon.textContent = '🇺🇸';
-            langText.textContent = 'English';
-            langText.setAttribute('data-i18n', 'english');
-          } else {
-            langIcon.textContent = '🇪🇸';
-            langText.textContent = 'Español';
-            langText.setAttribute('data-i18n', 'spanish');
-          }
-        }
-      }
-      
-      if (langToggle) {
-        langToggle.addEventListener('click', () => {
-          if (typeof i18n !== 'undefined') {
-            const newLang = i18n.currentLang === 'en' ? 'es' : 'en';
-            i18n.setLanguage(newLang);
-            updateLangButton();
-            renderDatePills();
-            renderRooms();
-          }
-        });
-        
-        window.addEventListener('languageChanged', () => {
-          updateLangButton();
-          renderDatePills();
-          renderRooms();
-        });
-        
-        updateLangButton();
-      }
-      
-      // ============================================
-      // CSV CONFIGURATION
-      // - Local dev: read from /data/*.csv
-      // - Production (private repo): read via /api/github-csv
-      // ============================================
-      const DATA_DIR = 'data';
-      const IS_LOCAL_DEV = ['localhost', '127.0.0.1'].includes(window.location.hostname);
+    (() => {
+      const daySwitch = document.getElementById("day-switch");
+      const queryInput = document.getElementById("room-query");
+      const resultCount = document.getElementById("result-count");
+      const statusLine = document.getElementById("status-line");
+      const moveList = document.getElementById("move-list");
 
-      const LOCAL_ROOM_CHANGES_URL = `/${DATA_DIR}/room-changes.csv`;
+      let days = [];
+      let activeDate = "";
 
-      async function fetchCSV(dataType, localUrl) {
-        if (IS_LOCAL_DEV) {
-          const res = await fetch(localUrl, { cache: 'no-cache', headers: { 'Accept': 'text/csv' } });
-          if (!res.ok) throw new Error(`HTTP ${res.status}: ${res.statusText}`);
-          return await res.text();
-        }
-        const apiUrl = `/api/github-csv?file=${encodeURIComponent(dataType)}&type=${encodeURIComponent(dataType)}`;
-        const res = await fetch(apiUrl, { cache: 'no-cache', headers: { 'Accept': 'application/json' } });
-        if (!res.ok) throw new Error(`HTTP ${res.status}: ${res.statusText}`);
-        const json = await res.json();
-        if (!json?.success || !json?.content) throw new Error('Invalid API response while loading CSV');
-        return json.content;
-      }
-      
-      // ============================================
-      // DOM ELEMENTS
-      // ============================================
-      const datePills = document.getElementById('datePills');
-      const dateDisplay = document.getElementById('dateDisplay');
-      const roomsContainer = document.getElementById('roomsContainer');
-
-      // ============================================
-      // STATE MANAGEMENT
-      // ============================================
-      let allRows = [];
-      let allDates = [];
-      let selectedDate = null; // YYYY-MM-DD
-      let isLoading = false;
-      let lastLoadTime = null;
-      let lastDataUpdate = null;
-      const CACHE_DURATION = 2 * 60 * 1000; // 2 minutes cache
-
-      function makeLocalDate(isoDate) {
-        // Parse YYYY-MM-DD as a local date to avoid timezone shifts
-        const [y, m, d] = isoDate.split('-').map(Number);
-        if (!y || !m || !d) return new Date(NaN);
-        return new Date(y, m - 1, d);
+      function escapeHtml(value) {
+        return String(value)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
       }
 
-      function formatDateHeading(isoDate) {
-        const d = makeLocalDate(isoDate);
-        if (isNaN(d)) return isoDate;
-        const opts = { month: 'long', day: 'numeric', year: 'numeric' };
-        return d.toLocaleDateString(undefined, opts).toUpperCase();
-      }
-
-      function formatPillLabel(isoDate) {
-        const d = makeLocalDate(isoDate);
-        if (isNaN(d)) return isoDate;
-        const opts = { month: 'short', day: 'numeric' };
-        return d.toLocaleDateString(undefined, opts);
-      }
-
-      function buildDates() {
-        const set = new Set();
-        allRows.forEach(r => {
-          if (r.date) set.add(r.date);
-        });
-        allDates = Array.from(set).sort();
-      }
-
-      function renderDatePills() {
-        datePills.innerHTML = '';
-        allDates.forEach((date, idx) => {
-          const pill = document.createElement('button');
-          pill.type = 'button';
-          pill.className = 'date-pill' + (date === selectedDate ? ' active' : '');
-          pill.setAttribute('role', 'tab');
-          pill.setAttribute('aria-selected', date === selectedDate ? 'true' : 'false');
-
-          const spanDay = document.createElement('span');
-          spanDay.className = 'date-pill-day';
-          spanDay.textContent = formatPillLabel(date);
-          pill.appendChild(spanDay);
-
-          const spanCaption = document.createElement('span');
-          spanCaption.className = 'date-pill-caption';
-          if (typeof i18n !== 'undefined') {
-            spanCaption.textContent = date === selectedDate
-              ? i18n.t('viewing-date')
-              : (idx < allDates.indexOf(selectedDate) ? i18n.t('previous-day') : i18n.t('next-day'));
-          } else {
-            spanCaption.textContent = date === selectedDate
-              ? "You're viewing this date"
-              : (idx < allDates.indexOf(selectedDate) ? 'Previous day changes' : 'Next day changes');
-          }
-          pill.appendChild(spanCaption);
-
-          pill.addEventListener('click', () => {
-            if (selectedDate === date) return;
-            selectedDate = date;
-            renderDatePills();
-            renderRooms();
-          });
-
-          datePills.appendChild(pill);
-        });
-      }
-
-      // ============================================
-      // UTILITY FUNCTIONS
-      // ============================================
-      
-      /**
-       * Show loading state (simplified - no UI indicator)
-       */
-      function setLoading(loading) {
-        isLoading = loading;
-      }
-      
-      /**
-       * Show error message
-       */
-      function showError(message, details = '') {
-        roomsContainer.innerHTML = `
-          <div class="error-message">
-            <div class="error-icon">⚠️</div>
-            <div class="error-title">Error</div>
-            <div class="error-details">${message}${details ? '<br><small>' + details + '</small>' : ''}</div>
-          </div>
-        `;
-        dateDisplay.textContent = 'Error';
-      }
-      
-      /**
-       * Show empty state
-       */
-      function showEmptyState(message = null, icon = '📋') {
-        const defaultMsg = typeof i18n !== 'undefined' ? i18n.t('no-room-changes-message') : 'No room changes configured at this time.';
-        const titleText = typeof i18n !== 'undefined' ? i18n.t('no-room-changes') : 'No Room Changes';
-        roomsContainer.innerHTML = `
-          <div class="empty-state">
-            <div class="empty-state-icon">${icon}</div>
-            <div class="empty-state-title">${titleText}</div>
-            <div class="empty-state-message">${message || defaultMsg}</div>
-          </div>
-        `;
-      }
-      
-      /**
-       * Show loading overlay (removed - using status dot indicator instead)
-       */
-      function showLoadingOverlay() {
-        // Loading overlay removed to prevent stuck loading states
-        // The status dot indicator provides sufficient feedback
-      }
-      
-      /**
-       * Show success notification
-       */
-      function showSuccessMessage(message) {
-        const successMsg = document.createElement('div');
-        successMsg.className = 'success-message';
-        successMsg.textContent = message;
-        document.body.appendChild(successMsg);
-        setTimeout(() => {
-          successMsg.style.animation = 'slideIn 0.3s ease reverse';
-          setTimeout(() => successMsg.remove(), 300);
-        }, 3000);
-      }
-      
-      // ============================================
-      // RENDERING FUNCTIONS
-      // ============================================
-      
-      function renderRooms() {
-        if (!selectedDate) {
-          // Hide empty state for cleaner look - just clear the container
-          roomsContainer.innerHTML = '';
-          dateDisplay.textContent = typeof i18n !== 'undefined' ? i18n.t('select-date') : 'No date selected';
-          return;
-        }
-
-        dateDisplay.textContent = formatDateHeading(selectedDate);
-
-        const rowsForDate = allRows.filter(r => r.date === selectedDate);
-        if (!rowsForDate.length) {
-          // Hide empty state for cleaner look - just clear the container
-          roomsContainer.innerHTML = '';
-          return;
-        }
-
-        // Group by room + teacher
-        const map = new Map();
-        rowsForDate.forEach(r => {
-          const key = r.room + '||' + r.teacher;
-          if (!map.has(key)) {
-            map.set(key, {
-              room: r.room,
-              teacher: r.teacher,
-              segments: []
-            });
-          }
-          const segmentType = (r.segment_type || 'primary').toLowerCase();
-          const periods = (r.periods || '')
-            .split(/[;,]/)
-            .map(p => p.trim())
-            .filter(Boolean);
-          map.get(key).segments.push({
-            type: segmentType,
-            moveTo: r.move_to || 'TBA',
-            periods
-          });
-        });
-
-        const cards = Array.from(map.values());
-
-        // Sort by numeric room when possible, then by teacher
-        cards.sort((a, b) => {
-          const num = (val) => {
-            if (/^\d+$/.test(val)) return parseInt(val, 10);
-            const n = parseInt(String(val).replace(/\D/g, ''), 10);
-            return Number.isNaN(n) ? 9999 : n;
-          };
-          const diff = num(a.room) - num(b.room);
-          if (diff !== 0) return diff;
-          return String(a.teacher || '').localeCompare(String(b.teacher || ''));
-        });
-
-        roomsContainer.innerHTML = '';
-
-        cards.forEach(card => {
-          // Order segments in the timeline by earliest period, then by type
-          const order = { primary: 0, alt: 1, back: 2 };
-          const minPeriod = (seg) => {
-            if (!seg.periods || !seg.periods.length) return 999;
-            return Math.min(
-              ...seg.periods.map(p => {
-                const n = Number(p);
-                return Number.isNaN(n) ? 999 : n;
-              })
-            );
-          };
-
-          card.segments.sort((s1, s2) => {
-            const p1 = minPeriod(s1);
-            const p2 = minPeriod(s2);
-            if (p1 !== p2) return p1 - p2;
-            return (order[s1.type] || 9) - (order[s2.type] || 9);
-          });
-
-          const hasPrimary = card.segments.some(seg => seg.type === 'primary');
-
-          const wrapper = document.createElement('div');
-          wrapper.className = 'room-card';
-
-          const header = document.createElement('div');
-          header.className = 'room-header';
-
-          const oldSpan = document.createElement('span');
-          oldSpan.className = 'room-old';
-          if (/^\d+$/.test(card.room)) {
-            oldSpan.textContent = 'Room ' + card.room;
-          } else {
-            oldSpan.textContent = String(card.room).toUpperCase();
-          }
-          header.appendChild(oldSpan);
-
-          const teacherSpan = document.createElement('span');
-          teacherSpan.className = 'teacher';
-          teacherSpan.textContent = card.teacher || '';
-          header.appendChild(teacherSpan);
-
-          wrapper.appendChild(header);
-
-          const arrow = document.createElement('div');
-          arrow.className = 'arrow';
-          arrow.textContent = '↓';
-          wrapper.appendChild(arrow);
-
-          card.segments.forEach((seg, index) => {
-            const isPrimary = hasPrimary ? seg.type === 'primary' : index === 0;
-            const block = document.createElement('div');
-
-            if (isPrimary) {
-              block.className = 'room-new';
-            } else {
-              block.className = 'extra-info ' + (seg.type === 'back' ? 'back' : 'alt');
-            }
-
-            const label = document.createElement('div');
-            label.className = 'new-label';
-            if (typeof i18n !== 'undefined') {
-              label.textContent = isPrimary ? i18n.t('new-location') : i18n.t('then');
-            } else {
-              label.textContent = isPrimary ? 'New Location' : 'Then';
-            }
-            block.appendChild(label);
-
-            const roomDiv = document.createElement('div');
-            roomDiv.className = 'new-room';
-            roomDiv.textContent = seg.moveTo || 'TBA';
-            block.appendChild(roomDiv);
-
-            if (seg.periods && seg.periods.length) {
-              const periodsDiv = document.createElement('div');
-              periodsDiv.className = 'periods';
-              seg.periods
-                .slice()
-                .sort((a, b) => Number(a) - Number(b))
-                .forEach(p => {
-              const span = document.createElement('span');
-              span.className = 'period';
-              if (typeof i18n !== 'undefined') {
-                span.textContent = i18n.t('period') + ' ' + p;
-              } else {
-                span.textContent = 'P' + p;
-              }
-              periodsDiv.appendChild(span);
-                });
-              block.appendChild(periodsDiv);
-            }
-
-            wrapper.appendChild(block);
-          });
-
-          roomsContainer.appendChild(wrapper);
-        });
-      }
-
-      // ============================================
-      // DATA LOADING FUNCTIONS
-      // ============================================
-      
-      // CSV Parser
-      function parseCSV(text) {
+      function parseCsv(text) {
         const rows = [];
         let row = [];
         let value = "";
         let inQuotes = false;
-        
-        for (let i = 0; i < text.length; i++) {
-          const char = text[i];
+        const source = String(text || "").replace(/^\uFEFF/, "");
+        for (let i = 0; i < source.length; i += 1) {
+          const char = source[i];
           if (char === '"') {
-            if (inQuotes && text[i + 1] === '"') {
+            if (inQuotes && source[i + 1] === '"') {
               value += '"';
-              i++;
-            } else {
-              inQuotes = !inQuotes;
-            }
+              i += 1;
+            } else inQuotes = !inQuotes;
           } else if (char === "," && !inQuotes) {
             row.push(value);
             value = "";
           } else if ((char === "\n" || char === "\r") && !inQuotes) {
-            if (char === "\r" && text[i + 1] === "\n") i++;
+            if (char === "\r" && source[i + 1] === "\n") i += 1;
             row.push(value);
-            rows.push(row);
+            if (row.some((cell) => cell.trim())) rows.push(row);
             row = [];
             value = "";
-          } else {
-            value += char;
-          }
+          } else value += char;
         }
-        
         if (value.length || row.length) {
           row.push(value);
-          rows.push(row);
+          if (row.some((cell) => cell.trim())) rows.push(row);
         }
-        
         return rows;
       }
-      
-      /**
-       * Fetch room changes from GitHub CSV
-       */
-      async function queryRoomChanges() {
-        try {
-          const csvText = await fetchCSV('room-changes', LOCAL_ROOM_CHANGES_URL);
-          const rows = parseCSV(csvText);
-          
-          if (rows.length < 2) {
-            return []; // Empty or header only
-          }
-          
-          const headers = rows[0].map(h => h.replace(/^\uFEFF/, "").trim());
-          const data = [];
-          
-          for (let i = 1; i < rows.length; i++) {
-            const row = rows[i];
-            if (!row.some(v => v && v.trim())) continue; // Skip empty rows
-            
-            const obj = {};
-            headers.forEach((h, idx) => {
-              obj[h] = (row[idx] || "").trim();
-            });
-            data.push(obj);
-          }
-          
-          return data;
-        } catch (error) {
-          console.error('Error fetching room changes:', error);
-          throw error;
-        }
+
+      function formatDate(iso) {
+        const match = String(iso || "").match(/^(\d{4})-(\d{2})-(\d{2})/);
+        if (!match) return iso;
+        return `${Number(match[2])}/${Number(match[3])}`;
       }
-      
-      // ============================================
-      // DATA LOADING FUNCTIONS
-      // ============================================
-      
-      /**
-       * Load room changes data from GitHub CSV
-       */
-      async function loadData(forceRefresh = false) {
-        // Check cache if not forcing refresh
-        if (!forceRefresh && lastLoadTime && (Date.now() - lastLoadTime) < CACHE_DURATION && allRows.length > 0) {
-          // Using cached data
-          renderDatePills();
-          renderRooms();
-          return;
-        }
-        
-        // Prevent concurrent loads
-        if (isLoading) {
-          // Load already in progress, skipping
-          return;
-        }
-        
-        setLoading(true);
-        
-        // Clear existing data
-        allRows = [];
-        allDates = [];
-        selectedDate = null;
-        datePills.innerHTML = '';
-        
-        try {
-          // Fetch data from GitHub CSV
-          const data = await queryRoomChanges();
-          
-          // Fetched room changes data
-          
-          if (data.length > 0) {
-            // Map and normalize data
-            allRows = data.map(row => ({
-              date: row.date || '',
-              room: row.room || '',
-              teacher: row.teacher || '',
-              segment_type: row.segment_type || '',
-              move_to: row.move_to || '',
-              periods: row.periods || ''
-            }));
-            
-            // Build date list
-            buildDates();
-            // Available dates loaded
-            
-            if (allDates.length > 0) {
-              // Select today's date if available, otherwise first date
-              const today = new Date();
-              const todayIso = today.toISOString().slice(0, 10);
-              selectedDate = allDates.includes(todayIso) ? todayIso : allDates[0];
-              
-            // Render UI
-            renderDatePills();
-            renderRooms();
-            
-            // Update last data fetch time
-            lastDataUpdate = Date.now();
-            lastLoadTime = Date.now();
-            } else {
-              // No dates found - hide empty state for cleaner look
-              dateDisplay.textContent = typeof i18n !== 'undefined' ? i18n.t('no-room-changes') : 'No Room Changes';
-              roomsContainer.innerHTML = '';
-              datePills.innerHTML = '';
-              // Update last data fetch time even when no dates found
-              lastDataUpdate = Date.now();
-              lastLoadTime = Date.now();
-            }
-          } else {
-            // No data available - hide empty state for cleaner look
-            dateDisplay.textContent = typeof i18n !== 'undefined' ? i18n.t('no-room-changes') : 'No Room Changes';
-            roomsContainer.innerHTML = '';
-            datePills.innerHTML = '';
-            // Update last data fetch time even when no data available
-            lastDataUpdate = Date.now();
-            lastLoadTime = Date.now();
-          }
-        } catch (error) {
-          console.error('Failed to load from GitHub:', error);
-          dateDisplay.textContent = typeof i18n !== 'undefined' ? i18n.t('error-loading') : 'Error loading data';
-          
-          // Provide helpful error message
-          const errorMessage = error.message || 'Unknown error';
-          const isNetworkError = errorMessage.includes('fetch') || errorMessage.includes('network');
-          const isAuthError = errorMessage.includes('JWT') || errorMessage.includes('auth');
-          
-          let userMessage = typeof i18n !== 'undefined' ? i18n.t('unable-load') : 'Unable to load room changes.';
-          let details = '';
-          
-          if (isNetworkError) {
-            userMessage = typeof i18n !== 'undefined' ? i18n.t('network-error') : 'Network connection error.';
-            details = typeof i18n !== 'undefined' ? i18n.t('network-error-details') : 'Please check your internet connection and try again.';
-          } else if (isAuthError) {
-            userMessage = typeof i18n !== 'undefined' ? i18n.t('auth-error') : 'Authentication error.';
-            details = typeof i18n !== 'undefined' ? i18n.t('auth-error-details') : 'Please refresh the page or contact support.';
-          } else {
-            details = errorMessage;
-          }
-          
-          showError(userMessage, details);
-          datePills.innerHTML = '';
-        } finally {
-          setLoading(false);
-        }
+
+      function weekday(iso) {
+        const match = String(iso || "").match(/^(\d{4})-(\d{2})-(\d{2})/);
+        if (!match) return iso;
+        const dt = new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]));
+        return dt.toLocaleDateString("en-US", { weekday: "long" });
       }
-      
-      // ============================================
-      // INITIALIZATION
-      // ============================================
-      
-      /**
-       * Initialize the application
-       */
-      async function init() {
-        // Initializing room changes page
-        
-        // Load initial data
-        await loadData();
-        
-        // Auto-refresh every 5 minutes
-        setInterval(() => {
-          loadData(true);
-        }, 5 * 60 * 1000);
-        
-        // Refresh on network online
-        window.addEventListener('online', () => {
-          // Network online - refreshing data
-          loadData(true);
+
+      function roomNumber(room) {
+        if (/^\d+$/.test(room)) return Number(room);
+        const digits = String(room).replace(/\D/g, "");
+        return digits ? Number(digits) : 9999;
+      }
+
+      function periodLabel(periods) {
+        const nums = periods.map((period) => String(period).trim()).filter(Boolean);
+        if (nums.length === 1) return `Period ${nums[0]}`;
+        const consecutive = nums.every((num, index) => index === 0 || Number(num) === Number(nums[index - 1]) + 1);
+        if (consecutive) return `Periods ${nums[0]}–${nums[nums.length - 1]}`;
+        return `Periods ${nums.join(", ")}`;
+      }
+
+      function roomTitle(room) {
+        return /^\d+$/.test(room) ? `Room ${room}` : room;
+      }
+
+      function buildDays(records) {
+        const byDate = new Map();
+        records.forEach((record) => {
+          if (!byDate.has(record.date)) byDate.set(record.date, new Map());
+          const rooms = byDate.get(record.date);
+          const key = `${record.room}||${record.teacher}`;
+          if (!rooms.has(key)) {
+            rooms.set(key, { room: record.room, teacher: record.teacher, lines: [] });
+          }
+          const periods = String(record.periods || "")
+            .split(/[;,]/)
+            .map((period) => period.trim())
+            .filter(Boolean)
+            .sort((a, b) => Number(a) - Number(b));
+          rooms.get(key).lines.push({ to: record.moveTo, periods });
         });
+
+        return [...byDate.keys()].sort().map((date) => ({
+          date,
+          label: weekday(date),
+          rooms: [...byDate.get(date).values()]
+            .map((room) => {
+              room.lines.sort((a, b) => Number(a.periods[0] || 99) - Number(b.periods[0] || 99));
+              return room;
+            })
+            .sort((a, b) => roomNumber(a.room) - roomNumber(b.room) || a.teacher.localeCompare(b.teacher)),
+        }));
       }
-      
-      // Initialize when DOM is ready
-      if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', init);
-      } else {
-        init();
+
+      function matches(room, query) {
+        if (!query) return true;
+        const haystack = [room.room, room.teacher, ...room.lines.map((line) => line.to)].join(" ").toLowerCase();
+        return haystack.includes(query);
       }
+
+      function renderDays() {
+        daySwitch.innerHTML = days
+          .map((day) => {
+            const pressed = day.date === activeDate ? "true" : "false";
+            return `<button class="day-btn" type="button" data-date="${escapeHtml(day.date)}" aria-pressed="${pressed}">
+              <strong>${escapeHtml(day.label)}</strong>
+              <span>${escapeHtml(formatDate(day.date))}</span>
+            </button>`;
+          })
+          .join("");
+      }
+
+      function renderMoves() {
+        const day = days.find((item) => item.date === activeDate) || days[0];
+        if (!day) return;
+        const query = queryInput.value.trim().toLowerCase();
+        const rooms = day.rooms.filter((room) => matches(room, query));
+        resultCount.textContent = rooms.length === 1 ? "1 room" : `${rooms.length} rooms`;
+        if (!rooms.length) {
+          moveList.innerHTML = "";
+          statusLine.textContent = query ? "No room or teacher matches that." : "No room changes on this day.";
+          return;
+        }
+        statusLine.textContent = "";
+        moveList.innerHTML = rooms
+          .map((room) => {
+            const lines = room.lines
+              .map((line) => {
+                const destination = /^back to class$/i.test(line.to) ? room.room : line.to;
+                return `<div class="move-line">
+                <span class="move-when">${escapeHtml(periodLabel(line.periods))}</span>
+                <span class="move-to">${escapeHtml(destination)}</span>
+              </div>`;
+              })
+              .join("");
+            return `<article class="move-card">
+              <div class="move-room">${escapeHtml(roomTitle(room.room))}</div>
+              <div class="move-teacher">${escapeHtml(room.teacher)}</div>
+              ${lines}
+            </article>`;
+          })
+          .join("");
+      }
+
+      daySwitch.addEventListener("click", (event) => {
+        const button = event.target.closest("[data-date]");
+        if (!button) return;
+        activeDate = button.dataset.date;
+        renderDays();
+        renderMoves();
+      });
+
+      queryInput.addEventListener("input", renderMoves);
+
+      fetch("/data/room-changes.csv", { cache: "no-cache" })
+        .then((response) => {
+          if (!response.ok) throw new Error(String(response.status));
+          return response.text();
+        })
+        .then((text) => {
+          const table = parseCsv(text);
+          const headers = (table.shift() || []).map((header) => header.trim().toLowerCase());
+          const records = table
+            .map((row) => {
+              const record = {};
+              headers.forEach((header, index) => {
+                record[header] = (row[index] || "").trim();
+              });
+              return {
+                date: record.date,
+                room: record.room,
+                teacher: record.teacher,
+                moveTo: record.move_to,
+                periods: record.periods,
+              };
+            })
+            .filter((record) => record.date && record.room);
+          days = buildDays(records);
+          const now = new Date();
+          const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+          activeDate = (days.find((day) => day.date >= today) || days[0] || {}).date || "";
+          renderDays();
+          renderMoves();
+        })
+        .catch(() => {
+          statusLine.textContent = "The room change sheet could not be loaded.";
+        });
     })();
   </script>
-  <script>
-    window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
-  </script>
-  <script defer src="/_vercel/insights/script.js"></script>
-  <script defer src="/_vercel/speed-insights/script.js"></script>
-  <script type="module" src="../../assets/vercel-analytics.js"></script>
 </body>
 </html>

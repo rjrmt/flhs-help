@@ -8,6 +8,7 @@ data/*.csv
 !data/calendar-2026-2027.csv
 !data/bell-schedule.csv
 !data/academic-testing-2026-2027.csv
+!data/room-changes.csv
 data/homerooms.csv
 data/laptop-eligible.csv
 data/test-rooms.csv

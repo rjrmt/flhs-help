@@ -181,7 +181,7 @@
       display: flex;
       gap: 0.55rem;
       align-items: stretch;
-      margin-bottom: 0.85rem;
+      margin-bottom: 0.7rem;
     }
 
     .field {
@@ -247,11 +247,15 @@
     }
 
     .status-line {
-      min-height: 1.25rem;
-      margin-bottom: 0.85rem;
+      min-height: 0;
+      margin: 0;
       font-size: 0.82rem;
       font-weight: 600;
       color: var(--ink-400);
+    }
+
+    .status-line:not(:empty) {
+      margin-bottom: 0.55rem;
     }
 
     .status-line[data-tone="error"] { color: var(--err-ink); }
@@ -343,12 +347,8 @@
 
     .exam-grid {
       display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 0.55rem 0.7rem;
-    }
-
-    @media (min-width: 420px) {
-      .exam-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+      grid-template-columns: minmax(7.75rem, 1fr) minmax(0, 1fr);
+      gap: 0.55rem 0.85rem;
     }
 
     .exam-mini-label {
@@ -364,8 +364,12 @@
       font-size: 0.92rem;
       font-weight: 750;
       color: var(--royal);
-      word-break: break-word;
       line-height: 1.25;
+      white-space: nowrap;
+    }
+
+    .exam-mini.is-room {
+      grid-column: 1 / -1;
     }
 
     .exam-mini.is-room .exam-mini-value {
@@ -373,6 +377,7 @@
       font-size: 1.15rem;
       font-weight: 800;
       color: var(--navy);
+      white-space: normal;
     }
 
     .note {
@@ -424,6 +429,58 @@
     .home-btn svg {
       width: 1.05rem;
       height: 1.05rem;
+    }
+
+    .room-change-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 0.12rem;
+      width: 100%;
+      margin: 0 0 0.75rem;
+      padding: 0.85rem 1rem 0.8rem;
+      border-radius: 1rem;
+      border: 2.5px solid #9a3412;
+      background: linear-gradient(180deg, #ffe08a 0%, #f6b73c 100%);
+      color: #1c1404;
+      text-decoration: none;
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.7),
+        0 12px 24px rgba(154, 52, 18, 0.28);
+    }
+
+    .room-change-btn:hover,
+    .room-change-btn:focus-visible {
+      background: linear-gradient(180deg, #ffe9a8 0%, #ffc14d 100%);
+      outline: none;
+    }
+
+    .room-change-kicker {
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #9a3412;
+    }
+
+    .room-change-title {
+      font-family: "Outfit", system-ui, sans-serif;
+      font-size: 1.28rem;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.1;
+    }
+
+    .room-change-detail {
+      font-size: 0.86rem;
+      font-weight: 700;
+      line-height: 1.3;
+    }
+
+    .board-actions {
+      display: flex;
+      justify-content: center;
     }
 
     footer {
@@ -521,6 +578,12 @@
 
           <p class="status-line" id="status-line" role="status" aria-live="polite"></p>
 
+          <a class="room-change-btn" href="room-changes/index.html">
+            <span class="room-change-kicker">Testing day</span>
+            <span class="room-change-title">Room changes</span>
+            <span class="room-change-detail">Class moved? See the new room.</span>
+          </a>
+
           <div class="results" id="results" aria-live="polite" hidden>
             <div class="identity">
               <div class="id-row">
@@ -538,13 +601,15 @@
             <p class="note" id="note-message">Screenshot this for your records</p>
           </div>
 
-          <a class="home-btn" href="../index.html">
-            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-              <path d="M4.5 11.25 12 4.75l7.5 6.5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
-              <path d="M7 10.75V19a.75.75 0 0 0 .75.75h3.5v-4.5h2.5v4.5h3.5A.75.75 0 0 0 18 19v-8.25" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
-            </svg>
-            Home
-          </a>
+          <div class="board-actions">
+            <a class="home-btn" href="../index.html">
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M4.5 11.25 12 4.75l7.5 6.5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M7 10.75V19a.75.75 0 0 0 .75.75h3.5v-4.5h2.5v4.5h3.5A.75.75 0 0 0 18 19v-8.25" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+              Home
+            </a>
+          </div>
         </section>
       </div>
     </main>
@@ -612,12 +677,18 @@
         const upper = s.toUpperCase();
         const map = {
           PM1: "PM1",
+          PM2: "PM2",
+          PM3: "PM3",
           "MATH RETAKES": "Math Retakes",
           "READING RETAKES": "Reading Retakes",
           "ALL OTHER RETAKES": "All Other Retakes",
         };
         if (map[upper]) return map[upper];
-        return s.replace(/\w\S*/g, (w) => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase());
+        return s.replace(/\w\S*/g, (w) => {
+          const token = w.toUpperCase();
+          if (/^PM\d+[A-Z]?$/.test(token)) return token;
+          return w.charAt(0).toUpperCase() + w.slice(1).toLowerCase();
+        });
       }
 
       function formatDisplayDate(iso) {
@@ -632,6 +703,14 @@
         const s = String(raw || "").trim();
         if (!s) return "—";
         return s.charAt(0).toUpperCase() + s.slice(1).toLowerCase();
+      }
+
+      function weekdayFromIso(iso) {
+        const match = String(iso || "").trim().match(/^(\d{4})-(\d{2})-(\d{2})/);
+        if (!match) return "";
+        const dt = new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]));
+        if (Number.isNaN(dt.getTime())) return "";
+        return dt.toLocaleDateString("en-US", { weekday: "long" });
       }
 
       function studentName(row) {
@@ -694,14 +773,15 @@
           return;
         }
 
+        const missingRoom = rows.some((row) => !String(row.room || "").trim());
         assignmentsHeading.hidden = false;
         examCards.innerHTML = rows
           .map((row) => {
             const exam = formatExamTitle(row.exam);
-            const day = titleCaseDay(row.day);
+            const day = weekdayFromIso(row.exam_date) || titleCaseDay(row.day);
             const date = formatDisplayDate(row.exam_date);
             const session = String(row.session || "").trim().toUpperCase() || "—";
-            const room = String(row.room || "").trim() || "—";
+            const room = String(row.room || "").trim() || "Not assigned";
             return `
           <article class="exam-card">
             <h2 class="exam-title">${escapeHtml(exam)}</h2>
@@ -726,8 +806,14 @@
           </article>`;
           })
           .join("");
-        noteMessage.className = "note";
-        noteMessage.textContent = "Screenshot this for your records";
+        if (missingRoom) {
+          noteMessage.className = "note is-warn";
+          noteMessage.textContent =
+            "Your room is not on the list yet. Check with your teacher before testing.";
+        } else {
+          noteMessage.className = "note";
+          noteMessage.textContent = "Screenshot this for your records";
+        }
       }
 
       function showNotFound(studentId) {
@@ -753,7 +839,7 @@
 
       function showStudent(rows) {
         results.hidden = false;
-        outName.textContent = studentName(rows[0]);
+        outName.textContent = titleCaseName(studentName(rows[0]));
         outGrade.textContent = String(rows[0].grade || "").trim() || "—";
         renderExams(rows);
       }

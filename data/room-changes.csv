@@ -1,0 +1,16 @@
+date,room,teacher,segment_type,move_to,periods
+2026-12-08,1703,Walker (sub),primary,1711,2
+2026-12-08,1713,Montrose,primary,1712,4
+2026-12-08,518,Morrison,primary,1713,1;2;3;4
+2026-12-08,519,Liburd,primary,1703,1;2;3
+2026-12-08,520,Marchionne,primary,Lecture hall,1;2;3;4
+2026-12-08,521,Barton,primary,2079,1;2;3
+2026-12-08,521,Barton,primary,521,4
+2026-12-08,522,Carlin,primary,1715,1
+2026-12-08,522,Carlin,alt,1706,3
+2026-12-08,522,Carlin,primary,522,4
+2026-12-08,522,Dorceus,primary,1715,2
+2026-12-08,523,Rimmer,primary,1725,1;2;3;4
+2026-12-08,Bubble,Blecker,primary,519,4
+2026-12-08,Bubble,Pena,primary,All kids testing,1
+2026-12-09,518,Morrison,primary,1703,5;6;7;8
