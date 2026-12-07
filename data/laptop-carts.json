@@ -1,0 +1,507 @@
+{
+  "C69": {
+    "room": "2070",
+    "building": "20",
+    "teacher": "Linda Celestin"
+  },
+  "C20": {
+    "room": "1734",
+    "building": "17",
+    "teacher": "Robyn Trainer"
+  },
+  "C44": {
+    "room": "1704",
+    "building": "17",
+    "teacher": "Brandy Zdenek"
+  },
+  "C68": {
+    "room": "1742",
+    "building": "17",
+    "teacher": "Barbara Segal"
+  },
+  "C31": {
+    "room": "811",
+    "building": "8",
+    "teacher": "Cheryl Beach"
+  },
+  "C27": {
+    "room": "1751",
+    "building": "17",
+    "teacher": "Jerry Jiampetti"
+  },
+  "C62": {
+    "room": "1725",
+    "building": "17",
+    "teacher": "Lisa Quinn"
+  },
+  "C65": {
+    "room": "1741",
+    "building": "17",
+    "teacher": "Lenecy Nodarse"
+  },
+  "CIPAD": {
+    "room": "2014",
+    "building": "20",
+    "teacher": "Jessica Francois"
+  },
+  "CTECH2": {
+    "room": "922",
+    "building": "MC",
+    "teacher": "Testing"
+  },
+  "C77": {
+    "room": "808",
+    "building": "8",
+    "teacher": "Lytrell Dixon"
+  },
+  "C32": {
+    "room": "1716",
+    "building": "17",
+    "teacher": "James Mccann"
+  },
+  "CARP": {
+    "room": "2110",
+    "building": "21",
+    "teacher": "ESE"
+  },
+  "C00": {
+    "room": "1732",
+    "building": "17",
+    "teacher": "Heidi Knopp"
+  },
+  "C21": {
+    "room": "1712",
+    "building": "17",
+    "teacher": "Nahum Saint-Preux"
+  },
+  "C26": {
+    "room": "1744",
+    "building": "17",
+    "teacher": "Stephen T Ripp"
+  },
+  "C64": {
+    "room": "922",
+    "building": "9",
+    "teacher": ""
+  },
+  "C19": {
+    "room": "2134",
+    "building": "21",
+    "teacher": "Paige Brochu"
+  },
+  "C24": {
+    "room": "1724",
+    "building": "17",
+    "teacher": "Jeffrey Gallagher"
+  },
+  "C30": {
+    "room": "2072",
+    "building": "20",
+    "teacher": "Carleigh Carmichael"
+  },
+  "C35": {
+    "room": "2142",
+    "building": "21",
+    "teacher": "Bruce A Evans"
+  },
+  "C70": {
+    "room": "1720",
+    "building": "17",
+    "teacher": "Cerine Stewart"
+  },
+  "C67": {
+    "room": "1740",
+    "building": "17",
+    "teacher": "Rory Sponsler"
+  },
+  "C37": {
+    "room": "2111",
+    "building": "21",
+    "teacher": "Staci Newton"
+  },
+  "C22": {
+    "room": "2112",
+    "building": "21",
+    "teacher": "Marius Orsolini"
+  },
+  "C49": {
+    "room": "2107",
+    "building": "21",
+    "teacher": "Semra Bahadir"
+  },
+  "C18": {
+    "room": "2163",
+    "building": "21",
+    "teacher": "Fernando Vega-Cid"
+  },
+  "C17": {
+    "room": "2163",
+    "building": "21",
+    "teacher": "Fernando Vega-Cid"
+  },
+  "C25": {
+    "room": "1753",
+    "building": "17",
+    "teacher": "Kelly N Panza"
+  },
+  "C42": {
+    "room": "1711",
+    "building": "17",
+    "teacher": "Courtney Hambright"
+  },
+  "C33": {
+    "room": "2158",
+    "building": "21",
+    "teacher": "Brook Goren"
+  },
+  "C29": {
+    "room": "1721",
+    "building": "17",
+    "teacher": "Krystal Marie Beruty"
+  },
+  "C78": {
+    "room": "926",
+    "building": "9",
+    "teacher": "Testing \u00b7 Bubble"
+  },
+  "C63": {
+    "room": "909",
+    "building": "9",
+    "teacher": "Jazmin Fletcher"
+  },
+  "C61": {
+    "room": "519",
+    "building": "5",
+    "teacher": "Vanessa Liburd"
+  },
+  "C05": {
+    "room": "2145",
+    "building": "21",
+    "teacher": "Milca Exantus"
+  },
+  "C56": {
+    "room": "1755",
+    "building": "17",
+    "teacher": "Robert Burger"
+  },
+  "C13": {
+    "room": "2079",
+    "building": "20",
+    "teacher": "Lourivaldo Da Silva"
+  },
+  "C59": {
+    "room": "2139",
+    "building": "21",
+    "teacher": "Ferrie Arostique"
+  },
+  "C66": {
+    "room": "2141",
+    "building": "21",
+    "teacher": "Jeanne Bermudez"
+  },
+  "C54": {
+    "room": "2160",
+    "building": "21",
+    "teacher": "Maried P Ramos"
+  },
+  "C53": {
+    "room": "2109",
+    "building": "9",
+    "teacher": "Media Flores"
+  },
+  "C55": {
+    "room": "803",
+    "building": "8",
+    "teacher": "Dorothy Moore"
+  },
+  "C10": {
+    "room": "506",
+    "building": "5",
+    "teacher": "Arthur Kulawik"
+  },
+  "C51": {
+    "room": "1735",
+    "building": "17",
+    "teacher": "Stefanie Scher"
+  },
+  "C07": {
+    "room": "1731",
+    "building": "17",
+    "teacher": "Jacklyn James"
+  },
+  "C36": {
+    "room": "2153",
+    "building": "21",
+    "teacher": "Tina Lovett"
+  },
+  "C12": {
+    "room": "521",
+    "building": "5",
+    "teacher": "Leslie Barton"
+  },
+  "CTACE": {
+    "room": "518",
+    "building": "5",
+    "teacher": "Angela Morrison"
+  },
+  "REFRESHC03": {
+    "room": "922",
+    "building": "9",
+    "teacher": "Testing"
+  },
+  "CREFRESH03": {
+    "room": "922",
+    "building": "9",
+    "teacher": "Testing"
+  },
+  "C09": {
+    "room": "2133",
+    "building": "21",
+    "teacher": "Pamela Corzo"
+  },
+  "C79": {
+    "room": "1713",
+    "building": "17",
+    "teacher": "Tanareh Abreu"
+  },
+  "C50": {
+    "room": "802",
+    "building": "8",
+    "teacher": "Amy Broyles"
+  },
+  "C72": {
+    "room": "2138",
+    "building": "21",
+    "teacher": "Jacqueline Morphet"
+  },
+  "C43": {
+    "room": "801",
+    "building": "8",
+    "teacher": "Josiah Lacy"
+  },
+  "C02": {
+    "room": "913",
+    "building": "9",
+    "teacher": "Rosa Collado-Duff"
+  },
+  "C48": {
+    "room": "922",
+    "building": "9",
+    "teacher": "Testing \u00b7 Side Lab"
+  },
+  "C47": {
+    "room": "2146",
+    "building": "21",
+    "teacher": "Thomas Handwerg"
+  },
+  "C03": {
+    "room": "1754",
+    "building": "17",
+    "teacher": "Meghan Stoup"
+  },
+  "C40": {
+    "room": "523",
+    "building": "5",
+    "teacher": "Eva T Rimmer"
+  },
+  "C23": {
+    "room": "1703",
+    "building": "17",
+    "teacher": "Elizabeth Walker"
+  },
+  "C46": {
+    "room": "1752",
+    "building": "17",
+    "teacher": "Elizabeth Ellen Moran"
+  },
+  "C08": {
+    "room": "922",
+    "building": "9",
+    "teacher": ""
+  },
+  "C39": {
+    "room": "522",
+    "building": "5",
+    "teacher": "Cliffon Saurel"
+  },
+  "C60": {
+    "room": "805",
+    "building": "8",
+    "teacher": "Marielle Witting"
+  },
+  "C16": {
+    "room": "1722",
+    "building": "17",
+    "teacher": "Cheryl Schechter"
+  },
+  "C73": {
+    "room": "926",
+    "building": "9",
+    "teacher": ""
+  },
+  "REFRESHC06": {
+    "room": "",
+    "building": "9",
+    "teacher": "Testing"
+  },
+  "CREFRESH06": {
+    "room": "",
+    "building": "9",
+    "teacher": "Testing"
+  },
+  "C15": {
+    "room": "2144",
+    "building": "21",
+    "teacher": "Byron Montenegro"
+  },
+  "C80": {
+    "room": "1820D",
+    "building": "18",
+    "teacher": "Internal Suspension"
+  },
+  "C71": {
+    "room": "2044",
+    "building": "20",
+    "teacher": "Tiffany Colon"
+  },
+  "C01": {
+    "room": "812",
+    "building": "8",
+    "teacher": "Scott Dethloff"
+  },
+  "C74": {
+    "room": "1743",
+    "building": "17",
+    "teacher": ""
+  },
+  "C83": {
+    "room": "1723",
+    "building": "17",
+    "teacher": "Laselleda D Shaw"
+  },
+  "C58": {
+    "room": "1745",
+    "building": "",
+    "teacher": "Kyle Robbins"
+  },
+  "C11": {
+    "room": "1733",
+    "building": "17",
+    "teacher": "Carol Moore"
+  },
+  "C76": {
+    "room": "926",
+    "building": "9",
+    "teacher": "Testing"
+  },
+  "REFRESHC05": {
+    "room": "",
+    "building": "9",
+    "teacher": "Testing"
+  },
+  "CREFRESH05": {
+    "room": "",
+    "building": "9",
+    "teacher": "Testing"
+  },
+  "C28": {
+    "room": "922",
+    "building": "21",
+    "teacher": "Media Center"
+  },
+  "CREFRESH01": {
+    "room": "922",
+    "building": "9",
+    "teacher": "Testing"
+  },
+  "REFRESHC01": {
+    "room": "922",
+    "building": "9",
+    "teacher": "Testing"
+  },
+  "C41": {
+    "room": "1705",
+    "building": "17",
+    "teacher": "Nikiel Nesbeth"
+  },
+  "C04": {
+    "room": "1706",
+    "building": "17",
+    "teacher": "Tina Jaramillo"
+  },
+  "C57": {
+    "room": "2119",
+    "building": "21",
+    "teacher": "Reggie Nixon"
+  },
+  "C75": {
+    "room": "908",
+    "building": "9",
+    "teacher": "Brian Fitzgerald"
+  },
+  "C06": {
+    "room": "520",
+    "building": "5",
+    "teacher": "Chrystina Marchionne"
+  },
+  "C52": {
+    "room": "2102",
+    "building": "21",
+    "teacher": "Helen Flores"
+  },
+  "REFRESHC02": {
+    "room": "922",
+    "building": "9",
+    "teacher": "Testing"
+  },
+  "CREFRESH02": {
+    "room": "922",
+    "building": "9",
+    "teacher": "Testing"
+  },
+  "CREFRESH04": {
+    "room": "",
+    "building": "MC",
+    "teacher": "Testing"
+  },
+  "REFRESHC04": {
+    "room": "",
+    "building": "MC",
+    "teacher": "Testing"
+  },
+  "C45": {
+    "room": "1714",
+    "building": "17",
+    "teacher": "Lisa London"
+  },
+  "C14": {
+    "room": "508",
+    "building": "5",
+    "teacher": "Daniel Tyson"
+  },
+  "C34": {
+    "room": "807",
+    "building": "8",
+    "teacher": "Jordana Hass"
+  },
+  "C38": {
+    "room": "1715",
+    "building": "17",
+    "teacher": "Jacquelyn Neeson"
+  },
+  "CLAW": {
+    "room": "2156",
+    "building": "21",
+    "teacher": "Daniel Katz"
+  },
+  "LAW": {
+    "room": "2156",
+    "building": "21",
+    "teacher": "Daniel Katz"
+  },
+  "C81": {
+    "room": "2160",
+    "building": "21",
+    "teacher": ""
+  }
+}
