@@ -177,6 +177,7 @@
     .app-tile.admin { background: linear-gradient(160deg, #5a7194, #002366); color: #fff; }
     .app-tile.count { background: linear-gradient(160deg, #0e7490, #155e75); color: #fff; }
     .app-tile.room { background: linear-gradient(160deg, #3d8f6e, #1d4d3a); color: #fff; }
+    .app-tile.return { background: linear-gradient(160deg, #d97706, #9a3412); color: #fff; }
     .app-tile.coupon { background: linear-gradient(160deg, #e6b000, #c99200); color: #3b2a00; }
     .app-tile.board { background: linear-gradient(160deg, #12315c, #001433); color: #fff; }
     .app-tile.store { background: linear-gradient(160deg, #e6b000, #b45309); color: #fff; }
@@ -239,13 +240,13 @@
         </div>
 
         <p class="lead">
-          Staff tools grouped by job: laptops, room directory, STAR after-school, rosters, and PBIS.
+          Staff tools grouped by job: laptops, rooms and phones, STAR, testing, and PBIS.
         </p>
 
         <div class="cat">
           <div class="cat-head">
             <p class="section-label" style="margin-bottom:0">Laptops</p>
-            <p>Desk check-in, classroom carts, and room phones</p>
+            <p>Desk check-in and classroom carts</p>
           </div>
           <nav class="app-grid" aria-label="Laptop tools">
             <a class="app-icon" href="laptop-desk.html">
@@ -269,6 +270,24 @@
               </span>
               <span class="app-label">Laptop count</span>
             </a>
+            <a class="app-icon" href="laptop-return.html">
+              <span class="app-tile return" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none">
+                  <path d="M5 7.5h9.5a4 4 0 0 1 0 8H8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+                  <path d="M8 12.2 5.2 15.5 8 18.8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </span>
+              <span class="app-label">Cart return</span>
+            </a>
+          </nav>
+        </div>
+
+        <div class="cat">
+          <div class="cat-head">
+            <p class="section-label" style="margin-bottom:0">Rooms &amp; phones</p>
+            <p>Directory updates and the hallway board</p>
+          </div>
+          <nav class="app-grid" aria-label="Room and phone tools">
             <a class="app-icon" href="room-phone-count.html">
               <span class="app-tile room" aria-hidden="true">
                 <svg viewBox="0 0 24 24" fill="none">
@@ -278,13 +297,23 @@
               </span>
               <span class="app-label">Room &amp; phone</span>
             </a>
+            <a class="app-icon" href="room-phone-board.html">
+              <span class="app-tile board" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none">
+                  <rect x="3.5" y="4" width="17" height="12.5" rx="1.6" stroke="currentColor" stroke-width="1.7"/>
+                  <path d="M7 7.4h3.1V10.5H7zM13.9 7.4H17V10.5h-3.1zM7 12h3.1v2.4H7z" stroke="currentColor" stroke-width="1.4"/>
+                  <path d="M8 19.2h8" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+                </svg>
+              </span>
+              <span class="app-label">Phone board</span>
+            </a>
           </nav>
         </div>
 
         <div class="cat">
           <div class="cat-head">
             <p class="section-label" style="margin-bottom:0">STAR</p>
-            <p>After-school check-in and tracking</p>
+            <p>Student stations and the live floor</p>
           </div>
           <nav class="app-grid" aria-label="STAR apps">
             <a class="app-icon" href="app-store/star.html">
@@ -306,15 +335,6 @@
               </span>
               <span class="app-label">Tutor station</span>
             </a>
-            <a class="app-icon" href="app-store/mission.html">
-              <span class="app-tile mission" aria-hidden="true">
-                <svg viewBox="0 0 24 24" fill="none">
-                  <rect x="3.5" y="5" width="17" height="14" rx="2" stroke="currentColor" stroke-width="1.8"/>
-                  <path d="M8 9h8M8 12.2h5.2M8 15.4h3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
-                </svg>
-              </span>
-              <span class="app-label">Mission Control</span>
-            </a>
             <a class="app-icon" href="app-store/bathroom.html">
               <span class="app-tile bath" aria-hidden="true">
                 <svg viewBox="0 0 24 24" fill="none">
@@ -323,6 +343,15 @@
                 </svg>
               </span>
               <span class="app-label">Bathroom passes</span>
+            </a>
+            <a class="app-icon" href="app-store/mission.html">
+              <span class="app-tile mission" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none">
+                  <rect x="3.5" y="5" width="17" height="14" rx="2" stroke="currentColor" stroke-width="1.8"/>
+                  <path d="M8 9h8M8 12.2h5.2M8 15.4h3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+                </svg>
+              </span>
+              <span class="app-label">Mission Control</span>
             </a>
             <a class="app-icon" href="app-store/settings.html">
               <span class="app-tile admin" aria-hidden="true">
@@ -338,10 +367,10 @@
 
         <div class="cat">
           <div class="cat-head">
-            <p class="section-label" style="margin-bottom:0">Rosters</p>
-            <p>Testing assignments upload</p>
+            <p class="section-label" style="margin-bottom:0">Testing</p>
+            <p>Student locator roster</p>
           </div>
-          <nav class="app-grid" aria-label="Roster tools">
+          <nav class="app-grid" aria-label="Testing tools">
             <a class="app-icon" href="upload.html">
               <span class="app-tile admin" aria-hidden="true">
                 <svg viewBox="0 0 24 24" fill="none">
@@ -358,7 +387,7 @@
         <div class="cat">
           <div class="cat-head">
             <p class="section-label" style="margin-bottom:0">PBIS</p>
-            <p>Coupons and the room phone board</p>
+            <p>Print and manage coupons</p>
           </div>
           <nav class="app-grid" aria-label="PBIS tools">
             <a class="app-icon" href="../coupons/">
@@ -370,16 +399,6 @@
                 </svg>
               </span>
               <span class="app-label">PBIS coupons</span>
-            </a>
-            <a class="app-icon" href="room-phone-board.html">
-              <span class="app-tile board" aria-hidden="true">
-                <svg viewBox="0 0 24 24" fill="none">
-                  <rect x="3.5" y="4" width="17" height="12.5" rx="1.6" stroke="currentColor" stroke-width="1.7"/>
-                  <path d="M7 7.4h3.1V10.5H7zM13.9 7.4H17V10.5h-3.1zM7 12h3.1v2.4H7z" stroke="currentColor" stroke-width="1.4"/>
-                  <path d="M8 19.2h8" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
-                </svg>
-              </span>
-              <span class="app-label">Phone board</span>
             </a>
           </nav>
         </div>

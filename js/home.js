@@ -937,6 +937,19 @@
     return month === 9 || month === 10;
   }
 
+  function easternDay(date = new Date()) {
+    return Number(
+      new Intl.DateTimeFormat("en-US", { timeZone: TZ, day: "numeric" }).format(date)
+    );
+  }
+
+  function isChristmasSeason(date = new Date()) {
+    const month = easternMonth(date);
+    if (month === 12) return true;
+    if (month === 1) return easternDay(date) <= 5;
+    return false;
+  }
+
   function appendFallParticle(layer, kind, index) {
     const left = `${(index * 6.3 + (index % 3) * 11) % 100}%`;
     const delay = `${-(index * 1.7)}s`;
@@ -1011,6 +1024,45 @@
     { setup: "Why was the Wi-Fi afraid of October?", punch: "Too many dead zones." },
   ];
 
+  const XMAS_JOKES = [
+    { setup: "Why did the laptop wear a scarf?", punch: "Too many cold starts." },
+    { setup: "What's a Flying L's favorite holiday song?", punch: "Jingle bells... and the late bell." },
+    { setup: "Why was the printer so festive?", punch: "It was loaded with red and green toner." },
+    { setup: "What do you call Santa at FLHS?", punch: "The original overnight delivery guy." },
+    { setup: "Why did the snowman go to the Media Center?", punch: "He heard they had cool books." },
+    { setup: "What's on a student's Christmas list?", punch: "A charged Chromebook and no pop quizzes." },
+    { setup: "Knock knock.", punch: "Who's there? Yule. Yule who? Yule love this Help Hub." },
+    { setup: "Why don't elves use the activity bus?", punch: "The reindeer already carpool." },
+    { setup: "What did one ornament say to the other?", punch: "Hang in there — period 8 is almost over." },
+    { setup: "Why was Blue Day so merry?", punch: "Periods 5 through 8 came with cocoa energy." },
+    { setup: "How does Santa check Canvas?", punch: "He looks at the naughty and nice modules." },
+    { setup: "Why did the IT ticket wear a bow?", punch: "It wanted to get wrapped up quickly." },
+    { setup: "What's a teacher's favorite Christmas miracle?", punch: "Every student submitted on time." },
+    { setup: "Why did the Christmas tree come to school?", punch: "It heard FLHS was outstanding in its field." },
+    { setup: "What do polite snowmen say?", punch: "Ice to meet you · please and thank snow." },
+    { setup: "Why was the Wi-Fi jolly?", punch: "Strong signal. Zero dead zones. Pure holiday magic." },
+    { setup: "What's the Help Hub serving this month?", punch: "Hot tips, cool tools, and zero coal." },
+    { setup: "Why did the bell schedule smile?", punch: "Early release dreams and winter break vibes." },
+    { setup: "What do you call a laptop under the tree?", punch: "A present that still needs to be checked out." },
+    { setup: "How do Flying L's decorate?", punch: "With school spirit, string lights, and backup chargers." },
+  ];
+
+  const SNOWMAN_SVG = `<svg class="joke-ghost-svg" viewBox="0 0 48 56" fill="none" aria-hidden="true">
+    <circle cx="24" cy="40" r="12.5" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1"/>
+    <circle cx="24" cy="22" r="8.5" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1"/>
+    <rect x="14" y="11" width="20" height="5" rx="1.5" fill="#111827"/>
+    <rect x="18" y="4" width="12" height="8" rx="2" fill="#111827"/>
+    <circle cx="21" cy="21" r="1.35" fill="#0f172a"/>
+    <circle cx="27" cy="21" r="1.35" fill="#0f172a"/>
+    <path d="M24 23.2 29.5 24.8 24 26.2Z" fill="#ea580c"/>
+    <path d="M20.5 28.2c2.2 1.6 4.8 1.6 7 0" stroke="#0f172a" stroke-width="1.3" stroke-linecap="round"/>
+    <circle cx="24" cy="36.5" r="1.3" fill="#b91c1c"/>
+    <circle cx="24" cy="41" r="1.3" fill="#15803d"/>
+    <circle cx="24" cy="45.5" r="1.3" fill="#b91c1c"/>
+    <path d="M11 38c4-1 7 1 8 4" stroke="#b91c1c" stroke-width="2.2" stroke-linecap="round"/>
+    <path d="M37 38c-4-1-7 1-8 4" stroke="#b91c1c" stroke-width="2.2" stroke-linecap="round"/>
+  </svg>`;
+
   function shuffleGhostJokes(list) {
     const next = list.slice();
     for (let i = next.length - 1; i > 0; i -= 1) {
@@ -1022,24 +1074,50 @@
     return next;
   }
 
+  function appendSnowParticle(layer, index) {
+    const flake = document.createElement("span");
+    const isStar = index % 7 === 0;
+    flake.className = isStar ? "snowflake is-star" : "snowflake";
+    flake.style.setProperty("--leaf-left", `${(index * 5.7 + (index % 4) * 9) % 100}%`);
+    flake.style.setProperty("--leaf-delay", `${-(index * 1.15)}s`);
+    flake.style.setProperty("--leaf-duration", `${14 + (index % 6) * 2.4}s`);
+    flake.style.setProperty("--leaf-drift", `${-48 + (index % 9) * 12}px`);
+    flake.style.setProperty("--snow-size", `${0.28 + (index % 5) * 0.12}rem`);
+    layer.appendChild(flake);
+  }
+
   function initJokeGhost() {
     const root = document.getElementById("joke-ghost");
     const btn = document.getElementById("joke-ghost-btn");
     const speech = document.getElementById("joke-ghost-speech");
     const setupEl = document.getElementById("joke-ghost-setup");
     const punchEl = document.getElementById("joke-ghost-punch");
+    const kicker = speech?.querySelector(".joke-ghost-kicker");
     if (!root || !btn || !speech || !setupEl || !punchEl) return;
-    if (!isOctoberSpookySeason()) {
+
+    const xmas = isChristmasSeason();
+    const spooky = isOctoberSpookySeason();
+    if (!xmas && !spooky) {
       root.hidden = true;
       return;
     }
 
+    const jokes = xmas ? XMAS_JOKES : GHOST_JOKES;
+    const jokeLabel = xmas ? "Snowman joke" : "Ghost joke";
+    if (kicker) kicker.textContent = jokeLabel;
+    if (xmas) {
+      const svg = btn.querySelector(".joke-ghost-svg");
+      if (svg) svg.outerHTML = SNOWMAN_SVG;
+      btn.setAttribute("aria-label", "Tap the floating snowman for a joke");
+      const hint = btn.querySelector(".joke-ghost-hint");
+      if (hint) hint.textContent = "tap me";
+    }
+
     root.hidden = false;
-    let deck = shuffleGhostJokes(GHOST_JOKES);
+    let deck = shuffleGhostJokes(jokes);
     let cursor = 0;
     let punchTimer = 0;
     let hideTimer = 0;
-    let hintTimer = 0;
 
     const updateSide = () => {
       const mover = root.querySelector(".joke-ghost-mover");
@@ -1064,7 +1142,7 @@
 
     const tellJoke = () => {
       if (cursor >= deck.length) {
-        deck = shuffleGhostJokes(GHOST_JOKES);
+        deck = shuffleGhostJokes(jokes);
         cursor = 0;
       }
       const joke = deck[cursor];
@@ -1081,7 +1159,7 @@
       void speech.offsetWidth;
       speech.classList.add("is-open");
       btn.setAttribute("aria-expanded", "true");
-      btn.setAttribute("aria-label", `Ghost joke: ${joke.setup} ${joke.punch}`);
+      btn.setAttribute("aria-label", `${jokeLabel}: ${joke.setup} ${joke.punch}`);
       const punchDelay = window.matchMedia("(prefers-reduced-motion: reduce)").matches
         ? 0
         : 720;
@@ -1101,7 +1179,7 @@
     });
 
     if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      hintTimer = window.setTimeout(() => {
+      window.setTimeout(() => {
         if (speech.hidden) root.classList.add("is-hinting");
       }, 1400);
       window.setTimeout(() => root.classList.remove("is-hinting"), 6400);
@@ -1109,9 +1187,27 @@
     window.setTimeout(updateSide, 80);
   }
 
+  function initChristmasTheme() {
+    const page = document.getElementById("home-page");
+    if (!page || !isChristmasSeason()) return;
+    page.classList.add("season-christmas");
+    document.body.classList.add("season-christmas");
+    const themeMeta = document.getElementById("theme-color-meta");
+    if (themeMeta) themeMeta.setAttribute("content", "#14532d");
+    const deco = document.getElementById("christmas-deco");
+    if (deco) deco.hidden = false;
+    const lights = document.getElementById("board-lights");
+    if (lights) lights.hidden = false;
+
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const layer = document.getElementById("fall-leaves");
+    if (!layer || layer.childElementCount > 0) return;
+    for (let i = 0; i < 26; i += 1) appendSnowParticle(layer, i);
+  }
+
   function initAutumnTheme() {
     const page = document.getElementById("home-page");
-    if (!page || !isAutumnSeason()) return;
+    if (!page || !isAutumnSeason() || isChristmasSeason()) return;
     const spooky = isOctoberSpookySeason();
     page.classList.add("season-autumn");
     document.body.classList.add("season-autumn");
@@ -1143,11 +1239,13 @@
   function seasonalBrandSub(isoDate, entry) {
     const sub = document.getElementById("brand-sub");
     if (!sub) return;
-    const defaultSub = isOctoberSpookySeason()
-      ? "Fort Lauderdale High · spooky season · Help Hub still works"
-      : isAutumnSeason()
-        ? "Fort Lauderdale High · autumn on campus · Flying L season"
-        : "Fort Lauderdale High · your one-stop tech shop";
+    const defaultSub = isChristmasSeason()
+      ? "Fort Lauderdale High · merry season · Help Hub still works"
+      : isOctoberSpookySeason()
+        ? "Fort Lauderdale High · spooky season · Help Hub still works"
+        : isAutumnSeason()
+          ? "Fort Lauderdale High · autumn on campus · Flying L season"
+          : "Fort Lauderdale High · your one-stop tech shop";
     const notes = String(entry?.notes || "").toLowerCase();
     let line = null;
     if (notes.includes("thanksgiving")) {
@@ -2145,6 +2243,7 @@
     document.body.classList.remove("modal-open");
     document.body.style.removeProperty("touch-action");
 
+    initChristmasTheme();
     initAutumnTheme();
     initJokeGhost();
     initAudienceTabs();

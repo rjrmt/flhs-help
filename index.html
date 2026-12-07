@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="description" content="FLHS Help Hub — Fort Lauderdale High School IT help for students and staff." />
-  <meta name="theme-color" content="#c9956a" id="theme-color-meta" />
+  <meta name="theme-color" content="#9eb8dc" id="theme-color-meta" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="FLHS Help Hub" />
@@ -258,6 +258,239 @@
         inset 0 1px 0 rgba(255, 255, 255, 0.92),
         0 28px 64px rgba(88, 28, 135, 0.2),
         0 10px 24px rgba(180, 83, 9, 0.12);
+    }
+
+    .page.season-christmas {
+      background:
+        radial-gradient(ellipse 90% 62% at 8% -10%, rgba(220, 38, 38, 0.28), transparent 56%),
+        radial-gradient(ellipse 72% 54% at 96% 0%, rgba(22, 101, 52, 0.42), transparent 54%),
+        radial-gradient(ellipse 58% 42% at 50% 108%, rgba(15, 61, 46, 0.36), transparent 60%),
+        radial-gradient(ellipse 38% 30% at 70% 36%, rgba(250, 204, 21, 0.16), transparent 68%),
+        linear-gradient(168deg, #0f2f24 0%, #14532d 24%, #1e3a5f 52%, #7f1d1d 78%, #9a3412 100%);
+    }
+
+    .page.season-christmas::before {
+      opacity: 0.55;
+      background-image:
+        radial-gradient(circle at 18% 22%, rgba(255, 255, 255, 0.78) 0 1.1px, transparent 1.7px),
+        radial-gradient(circle at 72% 58%, rgba(254, 243, 199, 0.55) 0 1px, transparent 1.5px),
+        radial-gradient(circle at 42% 78%, rgba(255, 255, 255, 0.5) 0 0.9px, transparent 1.4px);
+      background-size: 42px 42px, 58px 58px, 36px 36px;
+    }
+
+    .page.season-christmas::after {
+      background:
+        radial-gradient(circle at 40% 34%, rgba(255, 255, 255, 0.28), transparent 52%),
+        radial-gradient(circle, rgba(22, 101, 52, 0.18), transparent 70%);
+    }
+
+    .page.season-christmas .board {
+      border-color: rgba(22, 101, 52, 0.28);
+      background:
+        linear-gradient(
+          180deg,
+          rgba(255, 255, 255, 0.96) 0%,
+          rgba(248, 250, 252, 0.92) 48%,
+          rgba(254, 242, 242, 0.88) 100%
+        );
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.96),
+        0 28px 64px rgba(15, 47, 36, 0.28),
+        0 10px 24px rgba(127, 29, 29, 0.12);
+    }
+
+    .page.season-christmas .board-floor {
+      background: radial-gradient(
+        ellipse 70% 55% at 50% 40%,
+        rgba(15, 47, 36, 0.34) 0%,
+        rgba(127, 29, 29, 0.14) 48%,
+        transparent 72%
+      );
+    }
+
+    .page.season-christmas .brand-sub {
+      color: #14532d;
+    }
+
+    .page.season-christmas .joke-ghost-btn {
+      filter: drop-shadow(0 10px 16px rgba(15, 47, 36, 0.3));
+    }
+
+    .page.season-christmas .joke-ghost-btn:focus-visible {
+      outline-color: rgba(220, 38, 38, 0.7);
+    }
+
+    .page.season-christmas .joke-ghost-hint {
+      background: rgba(153, 27, 27, 0.94);
+    }
+
+    .page.season-christmas .joke-ghost-speech {
+      border-color: rgba(22, 101, 52, 0.26);
+      box-shadow: 0 16px 32px rgba(15, 47, 36, 0.16);
+    }
+
+    .page.season-christmas .joke-ghost-speech::after {
+      border-bottom-color: rgba(22, 101, 52, 0.26);
+      border-left-color: rgba(22, 101, 52, 0.26);
+    }
+
+    .page.season-christmas .joke-ghost[data-side="right"] .joke-ghost-speech::after {
+      border-top-color: rgba(22, 101, 52, 0.26);
+      border-right-color: rgba(22, 101, 52, 0.26);
+      border-bottom-color: transparent;
+      border-left-color: transparent;
+    }
+
+    .page.season-christmas .joke-ghost-kicker {
+      color: #b91c1c;
+    }
+
+    .page.season-christmas .joke-ghost-punch {
+      color: #14532d;
+    }
+
+    .snowflake {
+      position: absolute;
+      top: -8%;
+      left: var(--leaf-left, 50%);
+      width: var(--snow-size, 0.42rem);
+      height: var(--snow-size, 0.42rem);
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.92);
+      box-shadow: 0 0 6px rgba(255, 255, 255, 0.55);
+      opacity: 0;
+      animation: snow-fall var(--leaf-duration, 18s) linear infinite;
+      animation-delay: var(--leaf-delay, 0s);
+      will-change: transform, opacity;
+    }
+
+    .snowflake.is-star {
+      border-radius: 0;
+      background: transparent;
+      box-shadow: none;
+      width: var(--snow-size, 0.7rem);
+      height: var(--snow-size, 0.7rem);
+    }
+
+    .snowflake.is-star::before,
+    .snowflake.is-star::after {
+      content: "";
+      position: absolute;
+      inset: 42% 8%;
+      background: rgba(255, 255, 255, 0.9);
+      border-radius: 1px;
+    }
+
+    .snowflake.is-star::after {
+      inset: 8% 42%;
+    }
+
+    @keyframes snow-fall {
+      0% {
+        transform: translate3d(0, -6vh, 0);
+        opacity: 0;
+      }
+      8% {
+        opacity: 0.95;
+      }
+      50% {
+        transform: translate3d(calc(var(--leaf-drift, 0px) * 0.55), 52vh, 0);
+      }
+      100% {
+        transform: translate3d(var(--leaf-drift, 0px), 108vh, 0);
+        opacity: 0.15;
+      }
+    }
+
+    .christmas-deco {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 2;
+      overflow: hidden;
+    }
+
+    .christmas-deco svg {
+      position: absolute;
+      opacity: 0.94;
+    }
+
+    .deco-holly--tl {
+      width: 2.35rem;
+      top: 0.55rem;
+      left: 0.55rem;
+      animation: holly-sway 4.2s ease-in-out infinite;
+    }
+
+    .deco-ornament--tr {
+      width: 1.55rem;
+      top: 0.45rem;
+      right: 0.7rem;
+      animation: ornament-bob 3.8s ease-in-out infinite 0.4s;
+      transform-origin: 50% 0%;
+    }
+
+    .deco-tree--br {
+      width: 1.7rem;
+      bottom: 0.7rem;
+      right: 0.85rem;
+      opacity: 0.88;
+      animation: tree-bob 5s ease-in-out infinite 0.8s;
+    }
+
+    .board-lights {
+      display: none;
+      position: absolute;
+      top: 0.55rem;
+      left: 18%;
+      right: 18%;
+      height: 0.55rem;
+      z-index: 2;
+      pointer-events: none;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .board-lights[hidden] {
+      display: none !important;
+    }
+
+    .page.season-christmas .board-lights:not([hidden]) {
+      display: flex;
+    }
+
+    .board-lights i {
+      width: 0.42rem;
+      height: 0.42rem;
+      border-radius: 50%;
+      box-shadow: 0 0 8px currentColor;
+      animation: light-twinkle 2.4s ease-in-out infinite;
+    }
+
+    .board-lights i:nth-child(5n + 1) { color: #dc2626; background: #f87171; }
+    .board-lights i:nth-child(5n + 2) { color: #16a34a; background: #4ade80; animation-delay: 0.35s; }
+    .board-lights i:nth-child(5n + 3) { color: #eab308; background: #fde047; animation-delay: 0.7s; }
+    .board-lights i:nth-child(5n + 4) { color: #2563eb; background: #60a5fa; animation-delay: 1.05s; }
+    .board-lights i:nth-child(5n + 5) { color: #ea580c; background: #fb923c; animation-delay: 1.4s; }
+
+    @keyframes holly-sway {
+      0%, 100% { transform: rotate(-4deg); }
+      50% { transform: rotate(5deg); }
+    }
+
+    @keyframes ornament-bob {
+      0%, 100% { transform: rotate(-8deg) translateY(0); }
+      50% { transform: rotate(8deg) translateY(3px); }
+    }
+
+    @keyframes tree-bob {
+      0%, 100% { transform: translateY(0) scale(1); }
+      50% { transform: translateY(-3px) scale(1.03); }
+    }
+
+    @keyframes light-twinkle {
+      0%, 100% { opacity: 0.55; transform: scale(0.92); }
+      50% { opacity: 1; transform: scale(1.08); }
     }
 
     .fall-ghost {
@@ -628,10 +861,13 @@
       }
       .fall-leaf,
       .fall-ghost,
-      .fall-pumpkin {
+      .fall-pumpkin,
+      .snowflake {
         animation: none;
       }
-      .october-deco svg {
+      .october-deco svg,
+      .christmas-deco svg,
+      .board-lights i {
         animation: none;
       }
       .joke-ghost-mover,
@@ -3183,6 +3419,35 @@
               <circle cx="29" cy="23" r="1.8" fill="#312e81"/>
             </svg>
           </div>
+          <div class="christmas-deco" id="christmas-deco" hidden aria-hidden="true">
+            <svg class="deco-holly--tl" viewBox="0 0 48 40" fill="none" role="presentation">
+              <path d="M10 22c-4-2-6-7-4-11 3 1 6 4 7 8-1 1-2 2-3 3Z" fill="#15803d"/>
+              <path d="M22 10c0-4 3-8 7-9-1 4 0 8 3 11-4 0-8 1-10-2Z" fill="#16a34a"/>
+              <path d="M36 20c4-1 8 1 10 5-4 1-8 0-11-2 0-1 0-2 1-3Z" fill="#15803d"/>
+              <path d="M18 26c2-4 6-6 10-5-2 4-2 8 0 11-4-1-8-2-10-6Z" fill="#166534"/>
+              <circle cx="23" cy="22" r="2.4" fill="#dc2626"/>
+              <circle cx="28" cy="20" r="2.1" fill="#ef4444"/>
+              <circle cx="25.5" cy="26" r="2.2" fill="#b91c1c"/>
+            </svg>
+            <svg class="deco-ornament--tr" viewBox="0 0 28 40" fill="none" role="presentation">
+              <rect x="11.5" y="2" width="5" height="6" rx="1" fill="#ca8a04"/>
+              <path d="M14 8c-7 0-12 5.2-12 12.5S7 33 14 33s12-5.2 12-12.5S21 8 14 8Z" fill="#dc2626"/>
+              <path d="M8 18.5h12M8 23h12" stroke="#fde68a" stroke-width="1.6" stroke-linecap="round"/>
+              <circle cx="14" cy="14.5" r="1.5" fill="#fde68a"/>
+            </svg>
+            <svg class="deco-tree--br" viewBox="0 0 36 44" fill="none" role="presentation">
+              <path d="M18 3 28 16H8L18 3Z" fill="#16a34a"/>
+              <path d="M18 10 30 24H6L18 10Z" fill="#15803d"/>
+              <path d="M18 18 32 34H4L18 18Z" fill="#166534"/>
+              <rect x="15.5" y="34" width="5" height="7" rx="1" fill="#92400e"/>
+              <circle cx="14" cy="20" r="1.2" fill="#fbbf24"/>
+              <circle cx="22" cy="26" r="1.2" fill="#ef4444"/>
+              <circle cx="17" cy="29" r="1.1" fill="#60a5fa"/>
+            </svg>
+          </div>
+          <div class="board-lights" id="board-lights" hidden aria-hidden="true">
+            <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+          </div>
           <header class="brand">
             <img
               class="logo"
@@ -3528,7 +3793,7 @@
   </div>
 
   <script src="js/flhs-media-center-status.js?v=2" defer></script>
-  <script src="js/home.js?v=110" defer></script>
+  <script src="js/home.js?v=111" defer></script>
   <script>
     if ("serviceWorker" in navigator) {
       window.addEventListener("load", () => {
