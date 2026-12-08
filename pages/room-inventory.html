@@ -1,0 +1,1236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="Look up FLHS room laptop inventory or scan a serial / PNI to find where it lives." />
+  <meta name="theme-color" content="#9eb8dc" />
+  <meta name="robots" content="noindex,nofollow" />
+  <title>Room inventory | FLHSHelp</title>
+  <link rel="manifest" href="../manifest.webmanifest" />
+  <link rel="icon" type="image/png" sizes="192x192" href="../assets/icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="../assets/icons/apple-touch-icon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;700;800;900&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --navy: #002366;
+      --ok: #146c43;
+      --miss: #9f1239;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100dvh;
+      font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+      color: var(--navy);
+      background:
+        radial-gradient(ellipse 90% 50% at 10% -8%, rgba(0, 86, 179, 0.32), transparent 55%),
+        linear-gradient(168deg, #c5d7ee 0%, #9eb8dc 46%, #7fa3d0 100%);
+    }
+    .page {
+      min-height: 100dvh;
+      display: flex;
+      padding: clamp(0.75rem, 2vw, 1.25rem);
+    }
+    main {
+      flex: 1;
+      width: min(100%, 34rem);
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      min-height: calc(100dvh - 2.5rem);
+    }
+    .top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      margin-bottom: 0.85rem;
+    }
+    .brand { display: flex; align-items: center; gap: 0.7rem; min-width: 0; }
+    .brand img { width: 2.6rem; height: 2.6rem; }
+    .kicker {
+      font-size: 0.68rem;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: #0a4ea8;
+    }
+    h1 {
+      font-family: "Outfit", system-ui, sans-serif;
+      font-size: 1.45rem;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.05;
+    }
+    .home {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 2.6rem;
+      height: 2.6rem;
+      padding: 0 0.85rem;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.92);
+      border: 1.5px solid rgba(0, 35, 102, 0.14);
+      color: var(--navy);
+      font-size: 0.82rem;
+      font-weight: 800;
+      text-decoration: none;
+    }
+    .scan-form {
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.35rem 0.35rem 0.35rem 1rem;
+      border-radius: 1.15rem;
+      background: #fff;
+      border: 2px solid rgba(0, 35, 102, 0.16);
+      box-shadow: 0 12px 28px rgba(0, 35, 102, 0.12);
+    }
+    .scan-form:focus-within {
+      border-color: #004a9c;
+      box-shadow: 0 0 0 4px rgba(0, 86, 179, 0.18), 0 12px 28px rgba(0, 35, 102, 0.12);
+    }
+    .scan-input {
+      flex: 1;
+      min-width: 0;
+      height: 3.15rem;
+      border: 0;
+      background: transparent;
+      color: var(--navy);
+      font: inherit;
+      font-size: 1.05rem;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+    }
+    .scan-input::placeholder {
+      color: rgba(0, 35, 102, 0.38);
+      font-weight: 700;
+      letter-spacing: 0;
+      font-size: 0.92rem;
+    }
+    .scan-input:focus { outline: none; }
+    .scan-btn {
+      height: 3.15rem;
+      padding: 0 1.1rem;
+      border: none;
+      border-radius: 0.85rem;
+      background: linear-gradient(180deg, #1a4bb8, var(--navy));
+      color: #fff;
+      font-family: "Outfit", system-ui, sans-serif;
+      font-size: 1.02rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .scan-btn:focus-visible {
+      outline: 3px solid #f5c518;
+      outline-offset: 2px;
+    }
+    .cam-btn {
+      display: inline-grid;
+      place-items: center;
+      width: 3.15rem;
+      height: 3.15rem;
+      flex: none;
+      border: none;
+      border-radius: 0.85rem;
+      background: rgba(0, 35, 102, 0.08);
+      color: var(--navy);
+      cursor: pointer;
+    }
+    .cam-btn svg {
+      width: 1.35rem;
+      height: 1.35rem;
+    }
+    .cam-btn:hover,
+    .cam-btn:focus-visible {
+      background: rgba(0, 35, 102, 0.14);
+      outline: none;
+    }
+    .cam-btn:focus-visible {
+      box-shadow: 0 0 0 3px rgba(245, 197, 24, 0.85);
+    }
+    .cam-btn[hidden] { display: none !important; }
+    .scanner {
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      display: grid;
+      place-items: center;
+      padding: 1rem;
+      background: rgba(0, 18, 48, 0.78);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+    }
+    .scanner[hidden] { display: none !important; }
+    .scanner-card {
+      width: min(100%, 26rem);
+      overflow: hidden;
+      border-radius: 1.35rem;
+      background: #0b1f44;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+    }
+    .scanner-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding: 0.85rem 1rem 0.7rem;
+      color: #fff;
+    }
+    .scanner-title {
+      font-family: "Outfit", system-ui, sans-serif;
+      font-size: 1.05rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+    .scanner-sub {
+      margin-top: 0.15rem;
+      font-size: 0.78rem;
+      font-weight: 650;
+      color: rgba(255, 255, 255, 0.72);
+    }
+    .scanner-close {
+      width: 2.4rem;
+      height: 2.4rem;
+      border: 0;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.12);
+      color: #fff;
+      font-size: 1.4rem;
+      line-height: 1;
+      cursor: pointer;
+    }
+    .scanner-view {
+      position: relative;
+      aspect-ratio: 4 / 3;
+      background: #000;
+      overflow: hidden;
+    }
+    .scanner-view video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .scanner-frame {
+      position: absolute;
+      inset: 18% 12%;
+      border: 2px solid rgba(245, 197, 24, 0.9);
+      border-radius: 0.85rem;
+      box-shadow: 0 0 0 999px rgba(0, 0, 0, 0.28);
+      pointer-events: none;
+    }
+    .scanner-last {
+      margin: 0.65rem 1rem 0;
+      padding: 0.55rem 0.75rem;
+      border-radius: 0.75rem;
+      background: rgba(20, 108, 67, 0.22);
+      color: #d8ffe8;
+      font-size: 0.86rem;
+      font-weight: 750;
+    }
+    .scanner-last.is-miss {
+      background: rgba(159, 18, 57, 0.28);
+      color: #ffd5df;
+    }
+    .scanner-status {
+      padding: 0.7rem 1rem 0.35rem;
+      color: rgba(255, 255, 255, 0.78);
+      font-size: 0.82rem;
+      font-weight: 650;
+    }
+    .scanner-actions {
+      display: flex;
+      gap: 0.5rem;
+      padding: 0.55rem 1rem 1rem;
+    }
+    .scanner-torch,
+    .scanner-cancel {
+      flex: 1;
+      height: 2.7rem;
+      border: 0;
+      border-radius: 0.85rem;
+      font-family: "Outfit", system-ui, sans-serif;
+      font-size: 0.95rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .scanner-torch {
+      background: rgba(255, 255, 255, 0.12);
+      color: #fff;
+    }
+    .scanner-torch.is-on {
+      background: #f5c518;
+      color: #1a1400;
+    }
+    .scanner-cancel {
+      background: #fff;
+      color: var(--navy);
+    }
+    .stage {
+      margin-top: 1rem;
+      padding: 1.15rem 1.1rem 1.2rem;
+      border-radius: 1.35rem;
+      background: rgba(255, 255, 255, 0.9);
+      border: 1.5px solid rgba(0, 35, 102, 0.12);
+      box-shadow: 0 16px 34px rgba(0, 35, 102, 0.12);
+      text-align: center;
+    }
+    .stage.is-hit {
+      background: linear-gradient(180deg, #e8f7ee, #fff);
+      border-color: rgba(20, 108, 67, 0.28);
+    }
+    .stage.is-miss {
+      background: linear-gradient(180deg, #fde8ee, #fff);
+      border-color: rgba(159, 18, 57, 0.22);
+    }
+    .stage.is-wait {
+      opacity: 0.86;
+    }
+    .result-kicker {
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: rgba(0, 35, 102, 0.58);
+    }
+    .stage.is-hit .result-kicker { color: var(--ok); }
+    .stage.is-miss .result-kicker { color: var(--miss); }
+    .result-cart {
+      margin-top: 0.35rem;
+      font-family: "Outfit", system-ui, sans-serif;
+      font-size: clamp(2.4rem, 12vw, 3.4rem);
+      font-weight: 900;
+      letter-spacing: -0.04em;
+      line-height: 0.95;
+    }
+    .result-cart.is-wide { font-size: clamp(1.8rem, 9vw, 2.6rem); }
+    .result-cart.is-long { font-size: clamp(1.35rem, 7vw, 2rem); }
+    .result-facts {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.65rem;
+      margin-top: 0.95rem;
+      text-align: left;
+    }
+    .result-facts.is-single { grid-template-columns: 1fr; }
+    .result-facts > div {
+      padding: 0.7rem 0.8rem;
+      border-radius: 0.9rem;
+      background: rgba(0, 35, 102, 0.05);
+    }
+    .fact-label {
+      font-size: 0.68rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: rgba(0, 35, 102, 0.55);
+    }
+    .fact-value {
+      margin-top: 0.2rem;
+      font-family: "Outfit", system-ui, sans-serif;
+      font-size: 1.2rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+    .fact-note {
+      margin-top: 0.1rem;
+      font-size: 0.78rem;
+      font-weight: 650;
+      color: rgba(0, 35, 102, 0.62);
+    }
+    .result-meta {
+      margin-top: 0.85rem;
+      font-size: 0.9rem;
+      font-weight: 650;
+      color: rgba(0, 35, 102, 0.72);
+      line-height: 1.35;
+    }
+    .room-panel {
+      margin-top: 1rem;
+      display: grid;
+      gap: 0.75rem;
+    }
+    .room-panel[hidden] { display: none !important; }
+    .room-hero {
+      padding: 1rem 1.05rem;
+      border-radius: 1.25rem;
+      background: rgba(255, 255, 255, 0.92);
+      border: 1.5px solid rgba(0, 35, 102, 0.12);
+      box-shadow: 0 14px 30px rgba(0, 35, 102, 0.1);
+    }
+    .room-hero-kicker {
+      font-size: 0.7rem;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--ok);
+    }
+    .room-hero-title {
+      margin-top: 0.2rem;
+      font-family: "Outfit", system-ui, sans-serif;
+      font-size: 2rem;
+      font-weight: 900;
+      letter-spacing: -0.03em;
+    }
+    .room-hero-meta {
+      margin-top: 0.35rem;
+      font-size: 0.88rem;
+      font-weight: 650;
+      color: rgba(0, 35, 102, 0.7);
+    }
+    .cart-card {
+      padding: 0.9rem 0.95rem 1rem;
+      border-radius: 1.15rem;
+      background: rgba(255, 255, 255, 0.9);
+      border: 1.5px solid rgba(0, 35, 102, 0.1);
+    }
+    .cart-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 0.75rem;
+    }
+    .cart-code {
+      font-family: "Outfit", system-ui, sans-serif;
+      font-size: 1.55rem;
+      font-weight: 900;
+      letter-spacing: -0.03em;
+    }
+    .cart-count {
+      flex: none;
+      padding: 0.28rem 0.7rem;
+      border-radius: 999px;
+      background: var(--navy);
+      color: #fff;
+      font-size: 0.78rem;
+      font-weight: 800;
+    }
+    .cart-teacher {
+      margin-top: 0.15rem;
+      font-size: 0.92rem;
+      font-weight: 750;
+    }
+    .cart-meta {
+      margin-top: 0.35rem;
+      font-size: 0.78rem;
+      font-weight: 650;
+      color: rgba(0, 35, 102, 0.62);
+      line-height: 1.35;
+    }
+    .device-list {
+      margin-top: 0.75rem;
+      display: grid;
+      gap: 0.35rem;
+      max-height: 18rem;
+      overflow: auto;
+    }
+    .device-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 0.5rem;
+      padding: 0.45rem 0.55rem;
+      border-radius: 0.7rem;
+      background: rgba(0, 35, 102, 0.05);
+      font-size: 0.84rem;
+      font-weight: 700;
+    }
+    .device-serial {
+      font-family: "Outfit", system-ui, sans-serif;
+      letter-spacing: 0.02em;
+    }
+    .device-tag {
+      color: rgba(0, 35, 102, 0.58);
+      font-weight: 650;
+    }
+    .recent {
+      margin-top: 1rem;
+      margin-bottom: 0.5rem;
+    }
+    .recent[hidden] { display: none !important; }
+    .log-head {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 0.4rem;
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: rgba(0, 35, 102, 0.62);
+    }
+    .log { display: grid; gap: 0.35rem; }
+    .log-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 0.4rem 0.45rem 0.4rem 0.85rem;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.62);
+      font-weight: 750;
+    }
+    .log-label {
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-size: 0.92rem;
+      letter-spacing: 0.03em;
+    }
+    .log-cart {
+      flex: none;
+      min-width: 3.4rem;
+      padding: 0.28rem 0.75rem;
+      border-radius: 999px;
+      background: var(--navy);
+      color: #fff;
+      font-family: "Outfit", system-ui, sans-serif;
+      font-size: 1.05rem;
+      font-weight: 800;
+      text-align: center;
+    }
+    .log-row.is-miss .log-cart {
+      background: transparent;
+      color: var(--miss);
+      font-size: 0.95rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <main>
+      <div class="top">
+        <div class="brand">
+          <img src="../assets/brand/logo.png" width="80" height="80" alt="" />
+          <div>
+            <p class="kicker">Find it</p>
+            <h1>Room inventory</h1>
+          </div>
+        </div>
+        <a class="home" href="it-resources.html">IT</a>
+      </div>
+
+      <form class="scan-form" id="scan-form" autocomplete="off">
+        <label class="sr-only" for="scan-code" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)">Room, serial, or PNI</label>
+        <input class="scan-input" id="scan-code" type="text" inputmode="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Room # or serial / PNI" autofocus />
+        <button class="cam-btn" type="button" id="cam-btn" aria-label="Scan with camera" title="Scan with camera" onclick="window.flhsOpenRoomScanner&&window.flhsOpenRoomScanner()">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M4.5 8.5h3l1.4-2h6.2l1.4 2H19.5A1.5 1.5 0 0 1 21 10v7.5a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5V10a1.5 1.5 0 0 1 1.5-1.5Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+            <circle cx="12" cy="13.6" r="3.1" stroke="currentColor" stroke-width="1.8"/>
+          </svg>
+        </button>
+        <button class="scan-btn" type="submit">Look up</button>
+      </form>
+
+      <div class="scanner" id="scanner" hidden>
+        <div class="scanner-card" role="dialog" aria-modal="true" aria-labelledby="scanner-title">
+          <div class="scanner-head">
+            <div>
+              <p class="scanner-title" id="scanner-title">Scan barcodes</p>
+              <p class="scanner-sub">Serial, asset tag, or PNI · tap Done when finished</p>
+            </div>
+            <button class="scanner-close" type="button" id="scanner-close" aria-label="Close scanner">×</button>
+          </div>
+          <div class="scanner-view" id="scanner-view">
+            <video id="scanner-video" playsinline muted autoplay></video>
+            <div class="scanner-frame" aria-hidden="true"></div>
+          </div>
+          <p class="scanner-last" id="scanner-last" hidden></p>
+          <p class="scanner-status" id="scanner-status">Starting camera…</p>
+          <div class="scanner-actions">
+            <button class="scanner-torch" type="button" id="scanner-torch" hidden>Flash</button>
+            <button class="scanner-cancel" type="button" id="scanner-cancel">Done</button>
+          </div>
+        </div>
+      </div>
+
+      <section class="stage is-idle" id="result" aria-live="assertive">
+        <p class="result-kicker" id="result-kicker">Ready</p>
+        <p class="result-cart" id="result-cart">Find</p>
+        <div class="result-facts" id="result-facts" hidden>
+          <div id="fact-room-block">
+            <p class="fact-label">Room</p>
+            <p class="fact-value" id="fact-room"></p>
+            <p class="fact-note" id="fact-building"></p>
+          </div>
+          <div id="fact-teacher-block">
+            <p class="fact-label">Teacher</p>
+            <p class="fact-value" id="fact-teacher"></p>
+          </div>
+        </div>
+        <p class="result-meta" id="result-meta">Type a room number, or scan a laptop / PNI sticker.</p>
+      </section>
+
+      <div class="room-panel" id="room-panel" hidden></div>
+
+      <div class="recent" id="recent" hidden>
+        <div class="log-head">
+          <span>Just scanned</span>
+          <span id="log-count"></span>
+        </div>
+        <div class="log" id="log"></div>
+      </div>
+    </main>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="../js/supabase-config.js"></script>
+  <script src="../js/flhs-db.js"></script>
+  <script src="../js/lenovo-serial.js"></script>
+  <script>
+    (() => {
+      const form = document.getElementById("scan-form");
+      const input = document.getElementById("scan-code");
+      const camBtn = document.getElementById("cam-btn");
+      const scanner = document.getElementById("scanner");
+      const scannerVideo = document.getElementById("scanner-video");
+      const scannerStatus = document.getElementById("scanner-status");
+      const scannerTorch = document.getElementById("scanner-torch");
+      const scannerClose = document.getElementById("scanner-close");
+      const scannerCancel = document.getElementById("scanner-cancel");
+      const result = document.getElementById("result");
+      const kicker = document.getElementById("result-kicker");
+      const cartEl = document.getElementById("result-cart");
+      const factsEl = document.getElementById("result-facts");
+      const roomBlock = document.getElementById("fact-room-block");
+      const roomEl = document.getElementById("fact-room");
+      const buildingEl = document.getElementById("fact-building");
+      const teacherBlock = document.getElementById("fact-teacher-block");
+      const teacherEl = document.getElementById("fact-teacher");
+      const metaEl = document.getElementById("result-meta");
+      const roomPanel = document.getElementById("room-panel");
+      const recentWrap = document.getElementById("recent");
+      const log = document.getElementById("log");
+      const logCount = document.getElementById("log-count");
+      const scannerLast = document.getElementById("scanner-last");
+
+      const recent = [];
+      let timer = 0;
+      let lastKey = 0;
+      let lastCode = "";
+      let lastAt = 0;
+      let generation = 0;
+      let db = null;
+      let audioCtx = null;
+      let scannerStream = null;
+      let scannerTrack = null;
+      let scannerLoop = 0;
+      let scannerBusy = false;
+      let scannerOpenedAt = 0;
+      let scannerLastKey = "";
+      let scannerLastAt = 0;
+      let scannerDetector = null;
+      let zxingReader = null;
+      let zxingControls = null;
+      let zxingPromise = null;
+
+      function clean(value) {
+        return window.flhsLenovoSerial.clean(value);
+      }
+
+      function database() {
+        if (!db) db = window.flhsCreateDb();
+        return db;
+      }
+
+      function looksLikeRoom(text) {
+        return /^[0-9]{2,4}$/.test(text);
+      }
+
+      function titleCase(value) {
+        return String(value || "")
+          .toLowerCase()
+          .replace(/\b[a-z0-9]+/g, (word) =>
+            word.length <= 2 ? word.toUpperCase() : word.charAt(0).toUpperCase() + word.slice(1)
+          );
+      }
+
+      function personName(value) {
+        const text = String(value || "").trim();
+        if (!text) return "";
+        const comma = text.indexOf(",");
+        const display = comma === -1
+          ? text
+          : `${text.slice(comma + 1).trim()} ${text.slice(0, comma).trim()}`;
+        return titleCase(display);
+      }
+
+      function escapeHtml(value) {
+        return String(value || "").replace(/[&<>"']/g, (ch) => ({
+          "&": "&amp;",
+          "<": "&lt;",
+          ">": "&gt;",
+          '"': "&quot;",
+          "'": "&#39;"
+        }[ch]));
+      }
+
+      function tone(ok) {
+        try {
+          if (!audioCtx) audioCtx = new AudioContext();
+          if (audioCtx.state === "suspended") audioCtx.resume();
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.frequency.value = ok ? 880 : 196;
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          gain.gain.setValueAtTime(0.05, audioCtx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.16);
+          osc.start();
+          osc.stop(audioCtx.currentTime + 0.16);
+        } catch {
+          /* sound is optional */
+        }
+      }
+
+      function showItem(kind, headline, meta, place) {
+        result.hidden = false;
+        roomPanel.hidden = true;
+        roomPanel.innerHTML = "";
+        result.className = `stage is-${kind}`;
+        kicker.textContent = {
+          idle: "Ready",
+          wait: "One moment",
+          hit: "Located",
+          miss: "Not found"
+        }[kind] || "Ready";
+        cartEl.textContent = headline;
+        const size = String(headline || "").length;
+        cartEl.classList.toggle("is-wide", size > 4 && size <= 8);
+        cartEl.classList.toggle("is-long", size > 8);
+        const room = String(place?.room || "").trim();
+        const building = String(place?.building || "").trim();
+        const teacher = String(place?.teacher || "").trim();
+        const hasRoom = Boolean(room || building);
+        const hasTeacher = Boolean(teacher);
+        factsEl.hidden = !(hasRoom || hasTeacher);
+        factsEl.classList.toggle("is-single", hasRoom !== hasTeacher);
+        roomBlock.hidden = !(room || building);
+        teacherBlock.hidden = !teacher;
+        roomEl.textContent = room || (building ? `Bldg ${building}` : "");
+        buildingEl.textContent = room && building ? `Building ${building}` : "";
+        teacherEl.textContent = teacher;
+        metaEl.textContent = meta || "";
+      }
+
+      function groupRoomRows(rows) {
+        const carts = new Map();
+        for (const row of rows || []) {
+          const code = String(row.cart_code || "").trim() || "—";
+          if (!carts.has(code)) {
+            carts.set(code, {
+              cart_code: code,
+              room: row.room || "",
+              building: row.building || "",
+              teacher_name: row.teacher_name || "",
+              inventory_number: row.inventory_number || "",
+              cart_serial: row.cart_serial || "",
+              expected_count: row.expected_count,
+              model_summary: row.model_summary || "",
+              devices: [],
+            });
+          }
+          const serial = String(row.serial || "").trim();
+          if (serial) {
+            carts.get(code).devices.push({
+              serial,
+              asset_tag: String(row.asset_tag || "").trim(),
+              model: String(row.model || "").trim(),
+            });
+          }
+        }
+        return [...carts.values()];
+      }
+
+      function showRoom(rows) {
+        const carts = groupRoomRows(rows);
+        if (!carts.length) return false;
+        const first = carts[0];
+        const deviceTotal = carts.reduce((sum, cart) => sum + cart.devices.length, 0);
+        const expectedTotal = carts.reduce((sum, cart) => sum + (Number(cart.expected_count) || 0), 0);
+        result.hidden = true;
+        roomPanel.hidden = false;
+        roomPanel.innerHTML = `
+          <div class="room-hero">
+            <p class="room-hero-kicker">Room inventory</p>
+            <p class="room-hero-title">Room ${escapeHtml(first.room || "—")}</p>
+            <p class="room-hero-meta">
+              ${first.building ? `Building ${escapeHtml(first.building)} · ` : ""}
+              ${carts.length} cart${carts.length === 1 ? "" : "s"} ·
+              ${deviceTotal} device${deviceTotal === 1 ? "" : "s"}
+              ${expectedTotal ? ` · ${expectedTotal} expected` : ""}
+            </p>
+          </div>
+          ${carts.map((cart) => `
+            <article class="cart-card">
+              <div class="cart-top">
+                <div>
+                  <p class="cart-code">${escapeHtml(cart.cart_code)}</p>
+                  <p class="cart-teacher">${escapeHtml(personName(cart.teacher_name) || "No teacher listed")}</p>
+                </div>
+                <span class="cart-count">${cart.devices.length}${cart.expected_count ? ` / ${cart.expected_count}` : ""}</span>
+              </div>
+              <p class="cart-meta">
+                ${cart.inventory_number ? `PNI ${escapeHtml(cart.inventory_number)}` : "No PNI"}
+                ${cart.cart_serial ? ` · Cart ${escapeHtml(cart.cart_serial)}` : ""}
+                ${cart.model_summary ? ` · ${escapeHtml(titleCase(cart.model_summary))}` : ""}
+              </p>
+              <div class="device-list">
+                ${cart.devices.length
+                  ? cart.devices.map((device) => `
+                      <div class="device-row">
+                        <span class="device-serial">${escapeHtml(device.serial)}</span>
+                        <span class="device-tag">${escapeHtml(device.asset_tag || device.model || "")}</span>
+                      </div>`).join("")
+                  : `<div class="device-row"><span class="device-serial">No devices listed on this cart</span><span></span></div>`}
+              </div>
+            </article>
+          `).join("")}
+        `;
+        return true;
+      }
+
+      function renderLog() {
+        const hits = recent.filter((row) => row.cart);
+        recentWrap.hidden = !recent.length;
+        logCount.textContent = hits.length ? `${hits.length} found` : "";
+        log.innerHTML = recent
+          .slice(0, 6)
+          .map((row) => `<div class="log-row${row.cart ? "" : " is-miss"}">
+            <span class="log-label">${escapeHtml(row.label)}</span>
+            <span class="log-cart">${escapeHtml(row.cart || "Miss")}</span>
+          </div>`)
+          .join("");
+      }
+
+      function noteScannerResult(ok, title, detail) {
+        if (!scannerBusy) return;
+        if (scannerLast) {
+          scannerLast.hidden = false;
+          scannerLast.classList.toggle("is-miss", !ok);
+          scannerLast.textContent = detail ? `${title} · ${detail}` : title;
+        }
+        setScannerStatus(ok ? "Next sticker when you're ready" : "Try the next one, or Done to finish");
+      }
+
+      function itemPlace(row) {
+        return {
+          room: String(row?.room || "").trim(),
+          building: String(row?.building || "").trim(),
+          teacher: personName(row?.teacher_name),
+        };
+      }
+
+      function itemHeadline(row) {
+        if (row?.kind === "cart") return String(row.cart_code || "Cart").trim() || "Cart";
+        return String(row?.cart_code || row?.serial || "Found").trim() || "Found";
+      }
+
+      function itemMeta(row, code) {
+        const bits = [];
+        if (row?.kind === "device") {
+          bits.push(code || row.serial || "");
+          if (row.asset_tag) bits.push(`Tag ${row.asset_tag}`);
+          if (row.model) bits.push(titleCase(row.model));
+          if (row.inventory_number) bits.push(`PNI ${row.inventory_number}`);
+        } else {
+          if (row?.inventory_number) bits.push(`PNI ${row.inventory_number}`);
+          if (row?.cart_serial) bits.push(`Cart serial ${row.cart_serial}`);
+          if (row?.expected_count) bits.push(`${row.expected_count} expected`);
+          if (row?.model_summary) bits.push(titleCase(row.model_summary));
+        }
+        return bits.filter(Boolean).join(" · ");
+      }
+
+      async function lookupRoom(query) {
+        const { data, error } = await database().rpc("lookup_room_inventory", { p_room: query });
+        if (error) throw error;
+        return Array.isArray(data) ? data : [];
+      }
+
+      async function lookupItem(query) {
+        const { data, error } = await database().rpc("lookup_inventory_item", { p_code: query });
+        if (error) throw error;
+        const row = Array.isArray(data) ? data[0] : data;
+        return row || null;
+      }
+
+      async function lookup(raw, options = {}) {
+        const fromScanner = Boolean(options.fromScanner);
+        const text = clean(raw);
+        if (!text) return;
+        const guessed = window.flhsLenovoSerial.candidates(raw)[0] || text;
+        const query = guessed.length <= 12 ? guessed : text;
+        const now = performance.now();
+        if (query === lastCode && now - lastAt < 500) return;
+        lastCode = query;
+        lastAt = now;
+        const id = ++generation;
+        if (!fromScanner) {
+          input.value = "";
+          input.focus();
+        }
+        showItem("wait", "…", "Checking inventory");
+        if (fromScanner) setScannerStatus("Got it · looking up…");
+
+        try {
+          let roomRows = [];
+          let item = null;
+          const preferRoom = looksLikeRoom(query) && !fromScanner;
+
+          if (preferRoom) {
+            roomRows = await lookupRoom(query);
+            if (!roomRows.length) item = await lookupItem(query);
+          } else {
+            item = await lookupItem(query);
+            if (!item && looksLikeRoom(query)) roomRows = await lookupRoom(query);
+          }
+
+          const mine = id === generation;
+          if (!mine) return;
+
+          if (roomRows.length) {
+            showRoom(roomRows);
+            const room = String(roomRows[0].room || query);
+            recent.unshift({ label: `Room ${room}`, cart: roomRows[0].cart_code || "Room" });
+            tone(true);
+            if (fromScanner) noteScannerResult(true, `Room ${room}`, roomRows[0].cart_code || "");
+            renderLog();
+            return;
+          }
+
+          if (!item || item.kind === "ambiguous") {
+            const why = item?.kind === "ambiguous"
+              ? "That code matches more than one item. Try the laptop serial on the back."
+              : codeLabel(query);
+            showItem("miss", item?.kind === "ambiguous" ? "Which one?" : "No match", why);
+            recent.unshift({ label: query, cart: "" });
+            tone(false);
+            if (fromScanner) {
+              noteScannerResult(false, item?.kind === "ambiguous" ? "Which one?" : "No match", query);
+            }
+            renderLog();
+            return;
+          }
+
+          const place = itemPlace(item);
+          const cartCode = String(item.cart_code || "").trim();
+          const meta = itemMeta(item, query);
+          if (!place.room && !cartCode) {
+            showItem("miss", "No location", meta || query);
+            recent.unshift({ label: query, cart: "" });
+            tone(false);
+            if (fromScanner) noteScannerResult(false, "No location", query);
+          } else {
+            const headline = place.room ? `Room ${place.room}` : (cartCode || itemHeadline(item));
+            const detail = [cartCode ? `Cart ${cartCode}` : "", meta].filter(Boolean).join(" · ");
+            showItem("hit", headline, detail, place);
+            recent.unshift({
+              label: item.serial || item.inventory_number || query,
+              cart: place.room ? `R${place.room}` : (cartCode || "OK"),
+            });
+            tone(true);
+            if (fromScanner) {
+              noteScannerResult(true, headline, cartCode || query);
+            }
+          }
+          renderLog();
+        } catch (err) {
+          console.error(err);
+          if (id === generation) {
+            showItem("miss", "Try again", "The lookup did not go through.");
+            if (fromScanner) noteScannerResult(false, "Try again", "Lookup failed");
+          }
+          tone(false);
+        } finally {
+          if (id === generation && !scannerBusy) input.focus();
+        }
+      }
+
+      function codeLabel(value) {
+        return String(value || "").toUpperCase();
+      }
+
+      function setScannerStatus(text) {
+        if (scannerStatus) scannerStatus.textContent = text;
+      }
+
+      function cameraSupported() {
+        return Boolean(navigator.mediaDevices?.getUserMedia);
+      }
+
+      function loadZxing() {
+        if (window.ZXing) return Promise.resolve(window.ZXing);
+        if (zxingPromise) return zxingPromise;
+        zxingPromise = new Promise((resolve, reject) => {
+          const script = document.createElement("script");
+          script.src = "https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js";
+          script.async = true;
+          script.onload = () => {
+            if (window.ZXing) resolve(window.ZXing);
+            else reject(new Error("Barcode library did not load"));
+          };
+          script.onerror = () => reject(new Error("Could not load barcode library"));
+          document.head.appendChild(script);
+        });
+        return zxingPromise;
+      }
+
+      function makeNativeDetector() {
+        if (typeof BarcodeDetector !== "function") return null;
+        try {
+          return new BarcodeDetector({
+            formats: [
+              "code_128",
+              "code_39",
+              "code_93",
+              "codabar",
+              "itf",
+              "ean_13",
+              "ean_8",
+              "upc_a",
+              "upc_e",
+              "qr_code",
+              "data_matrix",
+            ],
+          });
+        } catch {
+          return null;
+        }
+      }
+
+      function stopScannerLoop() {
+        if (scannerLoop) {
+          window.cancelAnimationFrame(scannerLoop);
+          scannerLoop = 0;
+        }
+      }
+
+      function stopCamera() {
+        stopScannerLoop();
+        if (zxingControls?.stop) {
+          try {
+            zxingControls.stop();
+          } catch {
+            /* ignore */
+          }
+        }
+        zxingControls = null;
+        if (zxingReader?.reset) {
+          try {
+            zxingReader.reset();
+          } catch {
+            /* ignore */
+          }
+        }
+        if (scannerStream) {
+          for (const track of scannerStream.getTracks()) track.stop();
+        }
+        scannerStream = null;
+        scannerTrack = null;
+        if (scannerVideo) scannerVideo.srcObject = null;
+        if (scannerTorch) {
+          scannerTorch.hidden = true;
+          scannerTorch.classList.remove("is-on");
+          scannerTorch.textContent = "Flash";
+        }
+      }
+
+      function closeScanner() {
+        scannerBusy = false;
+        stopCamera();
+        if (scanner) scanner.hidden = true;
+        if (scannerLast) {
+          scannerLast.hidden = true;
+          scannerLast.textContent = "";
+          scannerLast.classList.remove("is-miss");
+        }
+        input.focus();
+      }
+
+      function acceptScan(raw) {
+        if (!scannerBusy) return false;
+        if (performance.now() - scannerOpenedAt < 450) return false;
+        const text = clean(raw);
+        if (!text || text.length < 5) return false;
+        const key = window.flhsLenovoSerial.candidates(raw)[0] || text;
+        const now = performance.now();
+        if (key === scannerLastKey && now - scannerLastAt < 2000) return false;
+        scannerLastKey = key;
+        scannerLastAt = now;
+        input.value = String(raw || "").trim();
+        lookup(raw, { fromScanner: true });
+        return true;
+      }
+
+      async function decodeNativeFrame() {
+        if (!scannerDetector || !scannerVideo || scannerVideo.readyState < 2) return "";
+        try {
+          const codes = await scannerDetector.detect(scannerVideo);
+          if (codes?.length) return String(codes[0].rawValue || "");
+        } catch {
+          /* keep trying */
+        }
+        return "";
+      }
+
+      function tickNativeScanner() {
+        if (!scannerBusy) return;
+        decodeNativeFrame().then((value) => {
+          if (!scannerBusy) return;
+          if (value) acceptScan(value);
+          scannerLoop = window.requestAnimationFrame(tickNativeScanner);
+        });
+      }
+
+      async function startNativeScanner() {
+        scannerDetector = makeNativeDetector();
+        if (!scannerDetector) return false;
+        scannerStream = await navigator.mediaDevices.getUserMedia({
+          audio: false,
+          video: {
+            facingMode: { ideal: "environment" },
+            width: { ideal: 1280 },
+            height: { ideal: 720 },
+          },
+        });
+        scannerTrack = scannerStream.getVideoTracks()[0] || null;
+        scannerVideo.srcObject = scannerStream;
+        await scannerVideo.play();
+        const caps = scannerTrack?.getCapabilities?.() || {};
+        if (scannerTorch && caps.torch) scannerTorch.hidden = false;
+        setScannerStatus("Hold steady on the sticker");
+        scannerLoop = window.requestAnimationFrame(tickNativeScanner);
+        return true;
+      }
+
+      async function startZxingScanner() {
+        const ZXing = await loadZxing();
+        zxingReader = new ZXing.BrowserMultiFormatReader();
+        setScannerStatus("Hold steady on the sticker");
+        const controls = await zxingReader.decodeFromVideoDevice(
+          undefined,
+          scannerVideo,
+          (result) => {
+            if (!scannerBusy || !result) return;
+            const text = String(result.getText?.() || result.text || "");
+            if (text) acceptScan(text);
+          }
+        );
+        zxingControls = controls || { stop: () => zxingReader.reset() };
+        scannerStream = scannerVideo.srcObject;
+        scannerTrack = scannerStream?.getVideoTracks?.()[0] || null;
+        const caps = scannerTrack?.getCapabilities?.() || {};
+        if (scannerTorch && caps.torch) scannerTorch.hidden = false;
+      }
+
+      async function openScanner() {
+        if (scannerBusy && scanner && !scanner.hidden) return;
+        if (!cameraSupported()) {
+          setScannerStatus("This browser cannot open the camera. Type or paste the code instead.");
+          scanner.hidden = false;
+          return;
+        }
+        if (!window.isSecureContext) {
+          setScannerStatus("Camera scan needs HTTPS. Open this page on the live site, or type the code.");
+          scanner.hidden = false;
+          return;
+        }
+        stopCamera();
+        scannerBusy = true;
+        scannerOpenedAt = performance.now();
+        scannerLastKey = "";
+        scannerLastAt = 0;
+        if (scannerLast) {
+          scannerLast.hidden = true;
+          scannerLast.textContent = "";
+          scannerLast.classList.remove("is-miss");
+        }
+        scanner.hidden = false;
+        setScannerStatus("Starting camera…");
+        try {
+          const native = await startNativeScanner();
+          if (!native) await startZxingScanner();
+          if (scannerBusy) setScannerStatus("Point at a sticker · keep going after each beep");
+        } catch (err) {
+          console.error(err);
+          scannerBusy = false;
+          stopCamera();
+          scanner.hidden = false;
+          const denied = /NotAllowed|Permission/i.test(String(err?.name || err?.message || ""));
+          setScannerStatus(
+            denied
+              ? "Camera permission blocked. Allow camera access, or type the code."
+              : "Could not start the camera. Type the code instead."
+          );
+        }
+      }
+
+      async function toggleTorch() {
+        if (!scannerTrack?.applyConstraints) return;
+        const on = !scannerTorch.classList.contains("is-on");
+        try {
+          await scannerTrack.applyConstraints({ advanced: [{ torch: on }] });
+          scannerTorch.classList.toggle("is-on", on);
+          scannerTorch.textContent = on ? "Flash on" : "Flash";
+        } catch {
+          scannerTorch.hidden = true;
+        }
+      }
+
+      form.addEventListener("submit", (event) => {
+        event.preventDefault();
+        window.clearTimeout(timer);
+        lookup(input.value);
+      });
+
+      input.addEventListener("input", () => {
+        const now = performance.now();
+        const burst = now - lastKey < 45 && lastKey !== 0;
+        lastKey = now;
+        window.clearTimeout(timer);
+        const value = clean(input.value);
+        if (value.length >= 7 || looksLikeRoom(value)) {
+          const raw = input.value;
+          timer = window.setTimeout(() => lookup(raw), burst ? 40 : 220);
+        }
+      });
+
+      window.flhsOpenRoomScanner = openScanner;
+      window.flhsCloseRoomScanner = closeScanner;
+      if (!cameraSupported()) {
+        if (camBtn) camBtn.hidden = true;
+      } else if (camBtn) {
+        camBtn.addEventListener("click", (event) => {
+          event.preventDefault();
+          event.stopPropagation();
+          openScanner();
+        });
+      }
+      scannerClose?.addEventListener("click", (event) => {
+        event.preventDefault();
+        closeScanner();
+      });
+      scannerCancel?.addEventListener("click", (event) => {
+        event.preventDefault();
+        closeScanner();
+      });
+      scannerTorch?.addEventListener("click", (event) => {
+        event.preventDefault();
+        toggleTorch();
+      });
+      scanner?.addEventListener("click", (event) => {
+        if (event.target === scanner) closeScanner();
+      });
+      document.addEventListener("keydown", (event) => {
+        if (event.key === "Escape" && scanner && !scanner.hidden) {
+          event.preventDefault();
+          closeScanner();
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

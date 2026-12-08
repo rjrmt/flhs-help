@@ -1,6 +1,6 @@
 /* Minimal service worker for PWA installability.
    Shell assets are cached; /data/ CSV requests are never intercepted. */
-const CACHE_NAME = "flhs-help-shell-v149";
+const CACHE_NAME = "flhs-help-shell-v151";
 
 const SHELL_URLS = [
   "./",
@@ -21,6 +21,7 @@ const SHELL_URLS = [
   "./pages/laptop-desk.html",
   "./pages/laptop-count.html",
   "./pages/laptop-return.html",
+  "./pages/room-inventory.html",
   "./pages/teacher-laptop.html",
   "./pages/room-phone.html",
   "./pages/room-phone-count.html",

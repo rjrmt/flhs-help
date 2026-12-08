@@ -238,6 +238,22 @@
       0%, 100% { transform: translateY(-42%); opacity: 0.55; }
       50% { transform: translateY(42%); opacity: 1; }
     }
+    .scanner-last {
+      margin: 0.75rem 1rem 0;
+      padding: 0.55rem 0.75rem;
+      border-radius: 0.85rem;
+      background: rgba(20, 108, 67, 0.92);
+      color: #fff;
+      font-family: "Outfit", system-ui, sans-serif;
+      font-size: 1.05rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      text-align: center;
+    }
+    .scanner-last.is-miss {
+      background: rgba(159, 18, 57, 0.92);
+    }
+    .scanner-last[hidden] { display: none !important; }
     .scanner-status {
       padding: 0.8rem 1rem 1rem;
       color: rgba(255, 255, 255, 0.84);
@@ -459,8 +475,8 @@
         <div class="scanner-card" role="dialog" aria-modal="true" aria-labelledby="scanner-title">
           <div class="scanner-head">
             <div>
-              <p class="scanner-title" id="scanner-title">Scan barcode</p>
-              <p class="scanner-sub">Point at the sticker on the back of the laptop</p>
+              <p class="scanner-title" id="scanner-title">Scan barcodes</p>
+              <p class="scanner-sub">Keep scanning stickers · tap Done when finished</p>
             </div>
             <button class="scanner-close" type="button" id="scanner-close" aria-label="Close scanner">×</button>
           </div>
@@ -468,10 +484,11 @@
             <video id="scanner-video" playsinline muted autoplay></video>
             <div class="scanner-frame" aria-hidden="true"></div>
           </div>
+          <p class="scanner-last" id="scanner-last" hidden></p>
           <p class="scanner-status" id="scanner-status">Starting camera…</p>
           <div class="scanner-actions">
             <button class="scanner-torch" type="button" id="scanner-torch" hidden>Flash</button>
-            <button class="scanner-cancel" type="button" id="scanner-cancel">Cancel</button>
+            <button class="scanner-cancel" type="button" id="scanner-cancel">Done</button>
           </div>
         </div>
       </div>
@@ -546,10 +563,13 @@
       let scannerLoop = 0;
       let scannerBusy = false;
       let scannerOpenedAt = 0;
+      let scannerLastKey = "";
+      let scannerLastAt = 0;
       let scannerDetector = null;
       let zxingReader = null;
       let zxingControls = null;
       let zxingPromise = null;
+      const scannerLast = document.getElementById("scanner-last");
       const cartsReady = fetch("../data/laptop-carts.json")
         .then((response) => (response.ok ? response.json() : {}))
         .catch(() => ({}))
@@ -661,7 +681,18 @@
           .join("");
       }
 
-      async function lookup(raw) {
+      function noteScannerResult(ok, title, detail) {
+        if (!scannerBusy) return;
+        if (scannerLast) {
+          scannerLast.hidden = false;
+          scannerLast.classList.toggle("is-miss", !ok);
+          scannerLast.textContent = detail ? `${title} · ${detail}` : title;
+        }
+        setScannerStatus(ok ? "Next laptop when you're ready" : "Try the next one, or Done to finish");
+      }
+
+      async function lookup(raw, options = {}) {
+        const fromScanner = Boolean(options.fromScanner);
         const text = clean(raw);
         if (!text) return;
         const guessed = window.flhsLenovoSerial.candidates(raw)[0] || text;
@@ -671,9 +702,12 @@
         lastCode = query;
         lastAt = now;
         const id = ++generation;
-        input.value = "";
-        input.focus();
+        if (!fromScanner) {
+          input.value = "";
+          input.focus();
+        }
         show("wait", "…", "Checking the list");
+        if (fromScanner) setScannerStatus("Got it · looking up…");
         try {
           const [{ data, error }] = await Promise.all([
             database().rpc("lookup_laptop_cart", { p_code: query }),
@@ -689,14 +723,26 @@
               : code;
             if (mine) show("miss", row?.matched_on === "ambiguous" ? "Which one?" : "No cart", why);
             recent.unshift({ label: code, cart: "" });
-            if (mine) tone(false);
+            if (mine) {
+              tone(false);
+              if (fromScanner) {
+                noteScannerResult(
+                  false,
+                  row?.matched_on === "ambiguous" ? "Which one?" : "No cart",
+                  code
+                );
+              }
+            }
           } else if (!String(row.cart_code || "").trim()) {
             const teacher = personName(row.teacher_name);
             if (mine) {
               show("miss", "No cart", teacher ? `${teacher} · ${code}` : `${code} is not on a cart.`);
             }
             recent.unshift({ label: code, cart: "" });
-            if (mine) tone(false);
+            if (mine) {
+              tone(false);
+              if (fromScanner) noteScannerResult(false, "No cart", teacher || code);
+            }
           } else {
             const file = cartPlace(row.cart_code) || {};
             const place = {
@@ -709,15 +755,27 @@
               label: place.room ? `Room ${place.room}` : code,
               cart: row.cart_code,
             });
-            if (mine) tone(true);
+            if (mine) {
+              tone(true);
+              if (fromScanner) {
+                noteScannerResult(
+                  true,
+                  `Cart ${row.cart_code}`,
+                  place.room ? `Room ${place.room}` : code
+                );
+              }
+            }
           }
           renderLog();
         } catch (err) {
           console.error(err);
-          if (id === generation) show("miss", "Try again", "The lookup did not go through.");
+          if (id === generation) {
+            show("miss", "Try again", "The lookup did not go through.");
+            if (fromScanner) noteScannerResult(false, "Try again", "Lookup failed");
+          }
           tone(false);
         } finally {
-          if (id === generation) input.focus();
+          if (id === generation && !scannerBusy) input.focus();
         }
       }
 
@@ -810,6 +868,11 @@
         scannerBusy = false;
         stopCamera();
         if (scanner) scanner.hidden = true;
+        if (scannerLast) {
+          scannerLast.hidden = true;
+          scannerLast.textContent = "";
+          scannerLast.classList.remove("is-miss");
+        }
         input.focus();
       }
 
@@ -818,11 +881,13 @@
         if (performance.now() - scannerOpenedAt < 450) return false;
         const text = clean(raw);
         if (!text || text.length < 6) return false;
-        scannerBusy = false;
-        stopCamera();
-        if (scanner) scanner.hidden = true;
+        const key = window.flhsLenovoSerial.candidates(raw)[0] || text;
+        const now = performance.now();
+        if (key === scannerLastKey && now - scannerLastAt < 2000) return false;
+        scannerLastKey = key;
+        scannerLastAt = now;
         input.value = String(raw || "").trim();
-        lookup(raw);
+        lookup(raw, { fromScanner: true });
         return true;
       }
 
@@ -841,7 +906,7 @@
         if (!scannerBusy) return;
         decodeNativeFrame().then((value) => {
           if (!scannerBusy) return;
-          if (value && acceptScan(value)) return;
+          if (value) acceptScan(value);
           scannerLoop = window.requestAnimationFrame(tickNativeScanner);
         });
       }
@@ -902,12 +967,19 @@
         stopCamera();
         scannerBusy = true;
         scannerOpenedAt = performance.now();
+        scannerLastKey = "";
+        scannerLastAt = 0;
+        if (scannerLast) {
+          scannerLast.hidden = true;
+          scannerLast.textContent = "";
+          scannerLast.classList.remove("is-miss");
+        }
         scanner.hidden = false;
         setScannerStatus("Starting camera…");
         try {
           const native = await startNativeScanner();
           if (!native) await startZxingScanner();
-          if (scannerBusy) setScannerStatus("Hold steady on the back barcode");
+          if (scannerBusy) setScannerStatus("Point at a sticker · keep going after each beep");
         } catch (err) {
           console.error(err);
           scannerBusy = false;
