@@ -886,7 +886,7 @@
         if (key === scannerLastKey && now - scannerLastAt < 2000) return false;
         scannerLastKey = key;
         scannerLastAt = now;
-        input.value = String(raw || "").trim();
+        input.value = window.flhsLenovoSerial.stripDelimiters(raw);
         lookup(raw, { fromScanner: true });
         return true;
       }
@@ -1017,6 +1017,9 @@
         const burst = now - lastKey < 45 && lastKey !== 0;
         lastKey = now;
         window.clearTimeout(timer);
+        // USB stickers sometimes type | between fields — strip so the serial can join.
+        const stripped = window.flhsLenovoSerial.stripDelimiters(input.value);
+        if (stripped !== input.value) input.value = stripped;
         const value = input.value;
         if (window.flhsLenovoSerial.isComplete(value)) {
           timer = window.setTimeout(() => lookup(value), burst ? 40 : 220);

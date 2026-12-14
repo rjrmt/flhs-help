@@ -1,13 +1,17 @@
 /* Pull a Lenovo serial out of a messy back-label scan.
    Most FLHS laptops use an 8-character serial starting with R9, PW, or P2.
-   A clean serial is returned as-is. Pipe barcodes like RMS|R90Z5BKC|91393
-   and long Code 128 labels are searched for that serial. */
+   Pipes and other delimiters are ignored (RMS|R90Z5BKC|91393 or 1S…|…|…).
+   A clean serial is returned as-is. Long Code 128 / 1S labels are searched. */
 (function (root) {
   function clean(value) {
     return String(value || "")
       .toUpperCase()
       .replace(/^\][A-Z][0-9]/, "")
       .replace(/[^A-Z0-9]/g, "");
+  }
+
+  function stripDelimiters(value) {
+    return String(value || "").replace(/[|\/,;\t]+/g, "");
   }
 
   function fromLabel(text) {
@@ -50,7 +54,20 @@
       || /^SP[A-Z0-9]{7}$/.test(part);
   }
 
-  /* Asset / RMS stickers often encode PREFIX|SERIAL|TAG */
+  function pickFromText(text) {
+    if (!text) return "";
+    if (looksLikeSerial(text)) return text;
+    const labeled = fromLabel(text);
+    if (labeled) return labeled;
+    const fleet = fleetSerial(text);
+    if (fleet) return fleet;
+    if (text.length <= 10) return text;
+    if (text.length === 17 || text.length === 20) return text.slice(-8);
+    if (text.length === 16) return text.slice(-7);
+    return text;
+  }
+
+  /* Pipes are junk. Keep a true serial segment if present, else join and parse. */
   function fromDelimited(raw) {
     const upper = String(raw || "").toUpperCase();
     if (!/[|\/,;\t]/.test(upper)) return "";
@@ -64,33 +81,7 @@
       if (looksLikeSerial(part)) return part;
     }
 
-    for (const part of parts) {
-      const buried = fleetSerial(part);
-      if (buried) return buried;
-    }
-
-    if (parts.length >= 3) {
-      const mid = parts[1];
-      if (mid.length >= 7 && mid.length <= 10) return mid;
-    }
-
-    return "";
-  }
-
-  /* True when a wedge/camera scan looks finished enough to auto-lookup. */
-  function isComplete(raw) {
-    const value = String(raw || "");
-    if (!value.trim()) return false;
-    if (/[|\/,;\t]/.test(value)) {
-      const parts = value
-        .toUpperCase()
-        .split(/[|\/,;\t]+/)
-        .map((part) => clean(part))
-        .filter(Boolean);
-      if (parts.length < 3) return false;
-      return Boolean(fromDelimited(value)) || parts[1].length >= 7;
-    }
-    return clean(value).length >= 7;
+    return pickFromText(parts.join(""));
   }
 
   function candidates(raw) {
@@ -104,17 +95,24 @@
 
     const text = clean(raw);
     if (!text) return [];
-    if (text.length <= 10) return [text];
-
-    const labeled = fromLabel(text);
-    if (labeled) return [labeled];
-
-    const fleet = fleetSerial(text);
-    if (fleet) return [fleet];
-    if (text.length === 17 || text.length === 20) return [text.slice(-8)];
-    if (text.length === 16) return [text.slice(-7)];
-    return [text];
+    return [pickFromText(text)];
   }
 
-  root.flhsLenovoSerial = { clean, candidates, isComplete, fromDelimited };
+  /* True when a wedge/camera scan looks finished enough to auto-lookup. */
+  function isComplete(raw) {
+    const text = clean(raw);
+    if (!text) return false;
+    const guessed = candidates(raw)[0] || "";
+    if (looksLikeSerial(guessed)) return true;
+    return text.length >= 7 && text.length <= 10;
+  }
+
+  root.flhsLenovoSerial = {
+    clean,
+    candidates,
+    isComplete,
+    fromDelimited,
+    stripDelimiters,
+    looksLikeSerial,
+  };
 })(typeof globalThis !== "undefined" ? globalThis : window);

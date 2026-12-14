@@ -2,6 +2,7 @@
   const TZ = "America/New_York";
   const CALENDAR_CSV_URL = "data/calendar-2026-2027.csv";
   const BELL_CSV_URL = "data/bell-schedule.csv";
+  const EXAM_BELL_CSV_URL = "data/exam-bell-schedule.csv";
   const TESTING_CSV_URL = "data/academic-testing-2026-2027.csv";
   const MEDIA_JSON_URL = "data/media-center.json";
 
@@ -34,8 +35,10 @@
    */
   /** @type {Map<string, BellRow[]>} */
   let bellByDayType = new Map();
+  /** @type {Map<string, BellRow[]>} */
+  let bellByDate = new Map();
 
-  /** @type {{ tone: string, exam: boolean, status: string|null, dayType: string|null, notes: string } | null} */
+  /** @type {{ tone: string, exam: boolean, status: string|null, dayType: string|null, notes: string, isoDate?: string } | null} */
   let currentDayInfo = null;
 
   /** @type {any} */
@@ -162,12 +165,13 @@
 
   /**
    * Earliest bell start after `now` (next period / lunch / block).
-   * @param {string} dayType
+   * @param {string | null | undefined} dayType
    * @param {number} now
+   * @param {string | null | undefined} isoDate
    * @returns {number | null}
    */
-  function nextPeriodStartAfter(dayType, now) {
-    const rows = bellByDayType.get(dayType);
+  function nextPeriodStartAfter(dayType, now, isoDate) {
+    const rows = resolveBellRows(dayType, isoDate);
     if (!rows?.length) return null;
     const starts = [
       ...new Set(
@@ -180,14 +184,14 @@
   }
 
   /**
-   * @param {string} line
-   * @param {string} dayType
+   * @param {string | null | undefined} dayType
    * @param {number} now
+   * @param {string | null | undefined} isoDate
    */
-  function nextChange(dayType, now) {
-    const start = nextPeriodStartAfter(dayType, now);
+  function nextChange(dayType, now, isoDate) {
+    const start = nextPeriodStartAfter(dayType, now, isoDate);
     if (start == null || start <= now) return null;
-    const rows = (bellByDayType.get(dayType) || []).filter(
+    const rows = (resolveBellRows(dayType, isoDate) || []).filter(
       (row) => row.endMin > row.startMin && row.startMin === start
     );
     const preferred = rows.find((row) => !row.lunchTrack) || rows[0];
@@ -198,13 +202,13 @@
     };
   }
 
-  function periodStatus(eyebrow, title, times, dayType, now) {
+  function periodStatus(eyebrow, title, times, dayType, now, isoDate) {
     return {
       kind: "period",
       eyebrow,
       title,
       times,
-      next: nextChange(dayType, now),
+      next: nextChange(dayType, now, isoDate),
     };
   }
 
@@ -375,8 +379,61 @@
     return map;
   }
 
+  function loadExamBellRows(text) {
+    /** @type {Array<BellRow & { date: string }>} */
+    const rows = [];
+    for (const r of parseCsvTable(text)) {
+      const date = toIsoDateKey(r.date || "");
+      const startMin = parseTimeToMinutes(r.start_time);
+      const endMin = parseTimeToMinutes(r.end_time);
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || startMin == null || endMin == null) continue;
+      rows.push({
+        date,
+        dayType: "exam",
+        block: (r.block || "").trim(),
+        period: (r.period || "").trim(),
+        label: (r.label || "").trim(),
+        startMin,
+        endMin,
+        lunchTrack: (r.lunch_track || "").trim().toUpperCase(),
+        buildings: (r.buildings || "").trim(),
+        notes: (r.notes || "").trim(),
+      });
+    }
+    return rows;
+  }
+
+  function groupBellByDate(rows) {
+    /** @type {Map<string, BellRow[]>} */
+    const map = new Map();
+    for (const row of rows) {
+      const date = row.date;
+      if (!date) continue;
+      if (!map.has(date)) map.set(date, []);
+      map.get(date).push(row);
+    }
+    for (const list of map.values()) {
+      list.sort((a, b) => a.startMin - b.startMin || a.endMin - b.endMin);
+    }
+    return map;
+  }
+
+  /** Prefer a published exam-day schedule when one exists for the date. */
+  function resolveBellRows(dayType, isoDate) {
+    if (isoDate && bellByDate.has(isoDate)) return bellByDate.get(isoDate) || null;
+    if (!dayType) return null;
+    return bellByDayType.get(dayType) || null;
+  }
+
   function isExamNotes(notes) {
     return /exam/i.test(notes || "");
+  }
+
+  function examScheduleBlurb(notes, fallback) {
+    const cleaned = String(notes || "")
+      .replace(/^exams?\s*[·:\-–—]?\s*/i, "")
+      .trim();
+    return cleaned || fallback;
   }
 
   function describeDay(entry, weekday, whenLabel = "Today") {
@@ -415,9 +472,11 @@
           ...base,
           letter: "A",
           title: exam ? "White Day · Exams" : "White Day",
-          detail: exam ? "Exams · Periods 1–4" : "Periods 1–4",
+          detail: exam
+            ? examScheduleBlurb(notes, "Exams · Periods 1–4")
+            : "Periods 1–4",
           status: exam
-            ? "Exam day · Periods 1–4"
+            ? examScheduleBlurb(notes, "Exam day · Periods 1–4")
             : "Regular schedule · Periods 1–4",
         };
       case "blue":
@@ -425,9 +484,11 @@
           ...base,
           letter: "B",
           title: exam ? "Blue Day · Exams" : "Blue Day",
-          detail: exam ? "Exams · Periods 5–8" : "Periods 5–8",
+          detail: exam
+            ? examScheduleBlurb(notes, "Exams · Periods 5–8")
+            : "Periods 5–8",
           status: exam
-            ? "Exam day · Periods 5–8"
+            ? examScheduleBlurb(notes, "Exam day · Periods 5–8")
             : "Regular schedule · Periods 5–8",
         };
       case "erd":
@@ -550,9 +611,10 @@
    * White/blue Block 3 returns two building groups (Lunch A / Lunch B).
    * @returns {string | { kind: "lunch-groups", prefix: string, groups: LunchGroupStatus[] } | null}
    */
-  function bellStatusForDay(dayType, exam) {
-    const rows = bellByDayType.get(dayType);
+  function bellStatusForDay(dayType, exam, isoDate) {
+    const rows = resolveBellRows(dayType, isoDate);
     if (!rows || !rows.length) return null;
+    const datedExam = Boolean(isoDate && bellByDate.has(isoDate));
 
     const now = easternMinutesNow();
 
@@ -567,21 +629,23 @@
     if (now < firstStarts) {
       const first = timedRows.find((r) => r.startMin === firstStarts);
       return periodStatus(
-        exam ? "Exam · before school" : "Before school",
+        exam || datedExam ? "Exam · before school" : "Before school",
         first?.label || "First bell",
         `starts ${formatMinutes(firstStarts)}`,
         dayType,
-        now
+        now,
+        isoDate
       );
     }
 
     if (now >= lastEnds) {
       return periodStatus(
-        exam ? "Exam" : "Done",
+        exam || datedExam ? "Exam" : "Done",
         "Day ended",
         formatMinutes(lastEnds),
         dayType,
-        now
+        now,
+        isoDate
       );
     }
 
@@ -592,13 +656,14 @@
     if (activeSimple.length === 1) {
       const r = activeSimple[0];
       return periodStatus(
-        exam ? "Exam · now" : "Now",
+        exam || datedExam ? "Exam · now" : "Now",
         r.label,
         r.endMin === r.startMin
           ? formatMinutes(r.startMin)
           : `ends ${formatMinutes(r.endMin)}`,
         dayType,
-        now
+        now,
+        isoDate
       );
     }
 
@@ -613,8 +678,8 @@
         const trackB = lunchRows.filter((r) => r.lunchTrack === "B");
         return {
           kind: "lunch-groups",
-          prefix: exam ? "Exam" : "",
-          next: nextChange(dayType, now),
+          prefix: exam || datedExam ? "Exam" : "",
+          next: nextChange(dayType, now, isoDate),
           groups: [
             lunchTrackGroup("A", trackA, now, midPeriod),
             lunchTrackGroup("B", trackB, now, midPeriod),
@@ -638,11 +703,12 @@
           timedRows.find((r) => r.block === blockB && !r.lunchTrack) ||
           timedRows.find((r) => r.block === blockB);
         return periodStatus(
-          exam ? "Exam · passing" : "Passing",
+          exam || datedExam ? "Exam · passing" : "Passing",
           next?.label || "Next",
           `at ${formatMinutes(startB)}`,
           dayType,
-          now
+          now,
+          isoDate
         );
       }
     }
@@ -651,15 +717,17 @@
     const any = timedRows.find((r) => now >= r.startMin && now < r.endMin);
     if (any) {
       return periodStatus(
-        exam ? "Exam · now" : "Now",
+        exam || datedExam ? "Exam · now" : "Now",
         any.label,
         `ends ${formatMinutes(any.endMin)}`,
         dayType,
-        now
+        now,
+        isoDate
       );
     }
 
-    const examBit = exam ? "Exam · " : "";
+    const examBit = exam || datedExam ? "Exam · " : "";
+    if (datedExam) return `${examBit}Midterm exam schedule`;
     if (dayType === "erd") return `${examBit}Early release schedule`;
     if (dayType === "psd") return `${examBit}Professional study schedule`;
     return `${examBit}Regular schedule · ${dayType === "blue" ? "Periods 5–8" : "Periods 1–4"}`;
@@ -675,7 +743,7 @@
       info.dayType === "erd" ||
       info.dayType === "psd"
     ) {
-      const live = bellStatusForDay(info.dayType, info.exam);
+      const live = bellStatusForDay(info.dayType, info.exam, info.isoDate);
       if (live) return live;
       if (info.dayType === "erd" || info.dayType === "psd") {
         if (info.notes) return info.notes;
@@ -720,8 +788,8 @@
     </div>`;
   }
 
-  function bellDaySchedule(dayType, now) {
-    const rows = (bellByDayType.get(dayType) || []).filter((row) => row.endMin > row.startMin);
+  function bellDaySchedule(dayType, now, isoDate) {
+    const rows = (resolveBellRows(dayType, isoDate) || []).filter((row) => row.endMin > row.startMin);
     if (!rows.length) return { html: "", spoken: "" };
 
     const midPeriod = dayType === "blue" ? "Period 7" : dayType === "white" ? "Period 3" : "";
@@ -997,83 +1065,6 @@
     layer.appendChild(pumpkin);
   }
 
-  const GHOST_JOKES = [
-    { setup: "Why don't ghosts use the Help Hub?", punch: "They hit Control-Alt-Delete... then vanish." },
-    { setup: "What's a ghost's favorite day at FLHS?", punch: "Boo Day. Periods 5 through 8, obviously." },
-    { setup: "Why did the skeleton skip first period?", punch: "No body to go with." },
-    { setup: "How do ghosts send IT tickets?", punch: "They fill out a boo-form." },
-    { setup: "Why was the pumpkin in the Media Center?", punch: "Looking for a good gourd-read." },
-    { setup: "What do you call a Flying L in a sheet?", punch: "A spirit-week overachiever." },
-    { setup: "Why did the laptop go to the pumpkin patch?", punch: "It needed more bytes." },
-    { setup: "What's a vampire's least favorite bell?", punch: "The one that says go outside." },
-    { setup: "Knock knock.", punch: "Who's there? Boo. Boo who? Don't cry — the Help Hub still works." },
-    { setup: "Why don't witches take the activity bus?", punch: "They already have a ride." },
-    { setup: "What's a mummy's favorite class?", punch: "World History. Already wrapped up in it." },
-    { setup: "Why was the ghost bad at Canvas?", punch: "Every module was due... nevermore." },
-    { setup: "What did the ghost tell the printer?", punch: "You look a little pale. Need toner?" },
-    { setup: "Why don't skeletons fight in the hallway?", punch: "They don't have the guts." },
-    { setup: "What's a ghost's favorite shortcut?", punch: "Student IT Ticket. Love a good boo-g report." },
-    { setup: "Why did the calculator hide?", punch: "Too many problems." },
-    { setup: "How do Flying L's stay spooky?", punch: "Extra spirit. And a charged laptop." },
-    { setup: "What do polite ghosts say at check-in?", punch: "Please, and thank boo." },
-    { setup: "Why did the scarecrow ace the quiz?", punch: "Outstanding in its field." },
-    { setup: "Why did the ghost fail the bell schedule?", punch: "Kept floating through class." },
-    { setup: "What's a ghost's favorite lunch?", punch: "Whatever's on the other side of the line." },
-    { setup: "Why don't ghosts play hide and seek in Building 7?", punch: "They're too easy to see through." },
-    { setup: "What do you call a teacher's ghost on White Day?", punch: "A sub with zero attendance issues." },
-    { setup: "Why was the Wi-Fi afraid of October?", punch: "Too many dead zones." },
-  ];
-
-  const XMAS_JOKES = [
-    { setup: "Why did the laptop wear a scarf?", punch: "Too many cold starts." },
-    { setup: "What's a Flying L's favorite holiday song?", punch: "Jingle bells... and the late bell." },
-    { setup: "Why was the printer so festive?", punch: "It was loaded with red and green toner." },
-    { setup: "What do you call Santa at FLHS?", punch: "The original overnight delivery guy." },
-    { setup: "Why did the snowman go to the Media Center?", punch: "He heard they had cool books." },
-    { setup: "What's on a student's Christmas list?", punch: "A charged Chromebook and no pop quizzes." },
-    { setup: "Knock knock.", punch: "Who's there? Yule. Yule who? Yule love this Help Hub." },
-    { setup: "Why don't elves use the activity bus?", punch: "The reindeer already carpool." },
-    { setup: "What did one ornament say to the other?", punch: "Hang in there — period 8 is almost over." },
-    { setup: "Why was Blue Day so merry?", punch: "Periods 5 through 8 came with cocoa energy." },
-    { setup: "How does Santa check Canvas?", punch: "He looks at the naughty and nice modules." },
-    { setup: "Why did the IT ticket wear a bow?", punch: "It wanted to get wrapped up quickly." },
-    { setup: "What's a teacher's favorite Christmas miracle?", punch: "Every student submitted on time." },
-    { setup: "Why did the Christmas tree come to school?", punch: "It heard FLHS was outstanding in its field." },
-    { setup: "What do polite snowmen say?", punch: "Ice to meet you · please and thank snow." },
-    { setup: "Why was the Wi-Fi jolly?", punch: "Strong signal. Zero dead zones. Pure holiday magic." },
-    { setup: "What's the Help Hub serving this month?", punch: "Hot tips, cool tools, and zero coal." },
-    { setup: "Why did the bell schedule smile?", punch: "Early release dreams and winter break vibes." },
-    { setup: "What do you call a laptop under the tree?", punch: "A present that still needs to be checked out." },
-    { setup: "How do Flying L's decorate?", punch: "With school spirit, string lights, and backup chargers." },
-  ];
-
-  const SNOWMAN_SVG = `<svg class="joke-ghost-svg" viewBox="0 0 48 56" fill="none" aria-hidden="true">
-    <circle cx="24" cy="40" r="12.5" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1"/>
-    <circle cx="24" cy="22" r="8.5" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1"/>
-    <rect x="14" y="11" width="20" height="5" rx="1.5" fill="#111827"/>
-    <rect x="18" y="4" width="12" height="8" rx="2" fill="#111827"/>
-    <circle cx="21" cy="21" r="1.35" fill="#0f172a"/>
-    <circle cx="27" cy="21" r="1.35" fill="#0f172a"/>
-    <path d="M24 23.2 29.5 24.8 24 26.2Z" fill="#ea580c"/>
-    <path d="M20.5 28.2c2.2 1.6 4.8 1.6 7 0" stroke="#0f172a" stroke-width="1.3" stroke-linecap="round"/>
-    <circle cx="24" cy="36.5" r="1.3" fill="#b91c1c"/>
-    <circle cx="24" cy="41" r="1.3" fill="#15803d"/>
-    <circle cx="24" cy="45.5" r="1.3" fill="#b91c1c"/>
-    <path d="M11 38c4-1 7 1 8 4" stroke="#b91c1c" stroke-width="2.2" stroke-linecap="round"/>
-    <path d="M37 38c-4-1-7 1-8 4" stroke="#b91c1c" stroke-width="2.2" stroke-linecap="round"/>
-  </svg>`;
-
-  function shuffleGhostJokes(list) {
-    const next = list.slice();
-    for (let i = next.length - 1; i > 0; i -= 1) {
-      const j = Math.floor(Math.random() * (i + 1));
-      const hold = next[i];
-      next[i] = next[j];
-      next[j] = hold;
-    }
-    return next;
-  }
-
   function appendSnowParticle(layer, index) {
     const flake = document.createElement("span");
     const isStar = index % 7 === 0;
@@ -1084,107 +1075,6 @@
     flake.style.setProperty("--leaf-drift", `${-48 + (index % 9) * 12}px`);
     flake.style.setProperty("--snow-size", `${0.28 + (index % 5) * 0.12}rem`);
     layer.appendChild(flake);
-  }
-
-  function initJokeGhost() {
-    const root = document.getElementById("joke-ghost");
-    const btn = document.getElementById("joke-ghost-btn");
-    const speech = document.getElementById("joke-ghost-speech");
-    const setupEl = document.getElementById("joke-ghost-setup");
-    const punchEl = document.getElementById("joke-ghost-punch");
-    const kicker = speech?.querySelector(".joke-ghost-kicker");
-    if (!root || !btn || !speech || !setupEl || !punchEl) return;
-
-    const xmas = isChristmasSeason();
-    const spooky = isOctoberSpookySeason();
-    if (!xmas && !spooky) {
-      root.hidden = true;
-      return;
-    }
-
-    const jokes = xmas ? XMAS_JOKES : GHOST_JOKES;
-    const jokeLabel = xmas ? "Snowman joke" : "Ghost joke";
-    if (kicker) kicker.textContent = jokeLabel;
-    if (xmas) {
-      const svg = btn.querySelector(".joke-ghost-svg");
-      if (svg) svg.outerHTML = SNOWMAN_SVG;
-      btn.setAttribute("aria-label", "Tap the floating snowman for a joke");
-      const hint = btn.querySelector(".joke-ghost-hint");
-      if (hint) hint.textContent = "tap me";
-    }
-
-    root.hidden = false;
-    let deck = shuffleGhostJokes(jokes);
-    let cursor = 0;
-    let punchTimer = 0;
-    let hideTimer = 0;
-
-    const updateSide = () => {
-      const mover = root.querySelector(".joke-ghost-mover");
-      const stage = root.closest(".board-stage");
-      if (!mover || !stage) return;
-      const ghostBox = mover.getBoundingClientRect();
-      const stageBox = stage.getBoundingClientRect();
-      const mid = ghostBox.left + ghostBox.width / 2;
-      const center = stageBox.left + stageBox.width / 2;
-      root.dataset.side = mid < center ? "left" : "right";
-    };
-
-    const hideSpeech = () => {
-      window.clearTimeout(punchTimer);
-      window.clearTimeout(hideTimer);
-      speech.classList.remove("is-open");
-      punchEl.classList.remove("is-in");
-      speech.hidden = true;
-      root.classList.remove("is-telling");
-      btn.setAttribute("aria-expanded", "false");
-    };
-
-    const tellJoke = () => {
-      if (cursor >= deck.length) {
-        deck = shuffleGhostJokes(jokes);
-        cursor = 0;
-      }
-      const joke = deck[cursor];
-      cursor += 1;
-      window.clearTimeout(punchTimer);
-      window.clearTimeout(hideTimer);
-      root.classList.remove("is-hinting");
-      root.classList.add("is-telling");
-      updateSide();
-      setupEl.textContent = joke.setup;
-      punchEl.textContent = joke.punch;
-      punchEl.classList.remove("is-in");
-      speech.hidden = false;
-      void speech.offsetWidth;
-      speech.classList.add("is-open");
-      btn.setAttribute("aria-expanded", "true");
-      btn.setAttribute("aria-label", `${jokeLabel}: ${joke.setup} ${joke.punch}`);
-      const punchDelay = window.matchMedia("(prefers-reduced-motion: reduce)").matches
-        ? 0
-        : 720;
-      punchTimer = window.setTimeout(() => {
-        punchEl.classList.add("is-in");
-      }, punchDelay);
-      hideTimer = window.setTimeout(hideSpeech, 8200);
-    };
-
-    btn.addEventListener("click", (event) => {
-      event.stopPropagation();
-      tellJoke();
-    });
-
-    document.addEventListener("keydown", (event) => {
-      if (event.key === "Escape" && !speech.hidden) hideSpeech();
-    });
-
-    if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      window.setTimeout(() => {
-        if (speech.hidden) root.classList.add("is-hinting");
-      }, 1400);
-      window.setTimeout(() => root.classList.remove("is-hinting"), 6400);
-    }
-    window.setTimeout(updateSide, 80);
   }
 
   function initChristmasTheme() {
@@ -1438,7 +1328,11 @@
       if (bellEyebrow) bellEyebrow.textContent = text.prefix ? `${text.prefix} · Lunch` : "Lunch";
       const until = paintBellCountdown(text.next, "Lunch");
       if (!text.next && bellNext) bellNext.textContent = "Both lunch groups";
-      const schedule = bellDaySchedule(currentDayInfo?.dayType, easternMinutesNow());
+      const schedule = bellDaySchedule(
+        currentDayInfo?.dayType,
+        easternMinutesNow(),
+        currentDayInfo?.isoDate
+      );
       if (bellDetail) bellDetail.innerHTML = schedule.html;
       spoken = text.groups
         .map((g) => {
@@ -1456,7 +1350,11 @@
       if (bellEyebrow) bellEyebrow.textContent = text.eyebrow || "Now";
       const until = paintBellCountdown(text.next, text.title || "Now");
       if (!text.next && bellNext) bellNext.textContent = text.times || "";
-      const schedule = bellDaySchedule(currentDayInfo?.dayType, easternMinutesNow());
+      const schedule = bellDaySchedule(
+        currentDayInfo?.dayType,
+        easternMinutesNow(),
+        currentDayInfo?.isoDate
+      );
       if (bellDetail) bellDetail.innerHTML = schedule.html;
       spoken = [text.eyebrow, text.title, text.times, until, schedule.spoken].filter(Boolean).join(". ");
     } else {
@@ -1496,9 +1394,8 @@
    * @param {number} now
    * @param {boolean} highlightLive
    */
-  function buildSpecialDaySection(dayType, title, blurb, now, highlightLive) {
-    const rows = bellByDayType.get(dayType) || [];
-    if (!rows.length) return "";
+  function buildBellRowsSection(rows, sectionKey, title, blurb, now, highlightLive) {
+    if (!rows?.length) return "";
 
     const items = rows
       .map((r) => {
@@ -1519,7 +1416,7 @@
           : "";
 
         return `<article class="sched-block ${kindClass} ${currentClass}" data-sched="${escapeHtml(
-          `${dayType}-${r.block}`
+          `${sectionKey}-${r.block}`
         )}">
           <div class="sched-block-top">
             <span class="sched-block-label">${escapeHtml(r.label)}</span>
@@ -1533,7 +1430,7 @@
       .join("");
 
     return `<section class="sched-section sched-section-${escapeHtml(
-      dayType
+      sectionKey
     )}" aria-label="${escapeHtml(title)}">
       <div class="sched-section-head">
         <h3 class="sched-section-title">${escapeHtml(title)}</h3>
@@ -1541,6 +1438,17 @@
       </div>
       ${items}
     </section>`;
+  }
+
+  function buildSpecialDaySection(dayType, title, blurb, now, highlightLive) {
+    return buildBellRowsSection(
+      bellByDayType.get(dayType) || [],
+      dayType,
+      title,
+      blurb,
+      now,
+      highlightLive
+    );
   }
 
   /**
@@ -1552,21 +1460,39 @@
     const blue = bellByDayType.get("blue") || [];
     const erd = bellByDayType.get("erd") || [];
     const psd = bellByDayType.get("psd") || [];
+    const now = easternMinutesNow();
+    const todayIso = easternParts().isoDate;
+    const todayExamRows = bellByDate.get(todayIso) || [];
+    const todayExamBit = todayExamRows.length
+      ? buildBellRowsSection(
+          todayExamRows,
+          "exam",
+          "Today · Midterm Exams",
+          currentDayInfo?.notes
+            ? examScheduleBlurb(currentDayInfo.notes, "Published midterm schedule")
+            : "Published midterm schedule",
+          now,
+          true
+        )
+      : "";
 
-    if (!white.length && !blue.length && !erd.length && !psd.length) {
+    if (!white.length && !blue.length && !erd.length && !psd.length && !todayExamRows.length) {
       return {
         html: `<p class="sched-empty">Bell schedule unavailable</p>`,
         highlightLive: false,
       };
     }
 
-    const now = easternMinutesNow();
     const liveDay = currentDayInfo?.dayType || null;
-    const highlightWhiteBlue = liveDay === "white" || liveDay === "blue";
-    const highlightErd = liveDay === "erd";
-    const highlightPsd = liveDay === "psd";
+    const highlightWhiteBlue =
+      !todayExamRows.length && (liveDay === "white" || liveDay === "blue");
+    const highlightErd = !todayExamRows.length && liveDay === "erd";
+    const highlightPsd = !todayExamRows.length && liveDay === "psd";
     const highlightLive =
-      highlightWhiteBlue || highlightErd || highlightPsd;
+      Boolean(todayExamRows.length) ||
+      highlightWhiteBlue ||
+      highlightErd ||
+      highlightPsd;
 
     /** @param {string} block */
     function simpleBlockRows(block) {
@@ -1833,7 +1759,7 @@
     );
 
     return {
-      html: `${regularBit}${erdBit}${psdBit}`,
+      html: `${todayExamBit}${regularBit}${erdBit}${psdBit}`,
       highlightLive,
     };
   }
@@ -2120,9 +2046,10 @@
 
   async function loadData() {
     try {
-      const [calRes, bellRes, testRes, mediaRes] = await Promise.all([
+      const [calRes, bellRes, examBellRes, testRes, mediaRes] = await Promise.all([
         fetch(CALENDAR_CSV_URL, { cache: "no-cache" }),
         fetch(BELL_CSV_URL, { cache: "no-cache" }),
+        fetch(EXAM_BELL_CSV_URL, { cache: "no-cache" }),
         fetch(TESTING_CSV_URL, { cache: "no-cache" }),
         fetch(MEDIA_JSON_URL, { cache: "no-cache" }),
       ]);
@@ -2139,6 +2066,13 @@
         bellByDayType = groupBellByDayType(loadBellRows(bellText));
       } else {
         console.warn("Bell schedule CSV unavailable:", bellRes.status);
+      }
+
+      if (examBellRes.ok) {
+        bellByDate = groupBellByDate(loadExamBellRows(await examBellRes.text()));
+      } else {
+        console.warn("Exam bell schedule CSV unavailable:", examBellRes.status);
+        bellByDate = new Map();
       }
 
       if (testRes.ok) {
@@ -2245,7 +2179,6 @@
 
     initChristmasTheme();
     initAutumnTheme();
-    initJokeGhost();
     initAudienceTabs();
     wireBellModal();
     wireEasterEggs();

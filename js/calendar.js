@@ -55,6 +55,7 @@
     "SAT",
     "ACT",
     "AP",
+    "Exams",
     "PM/FAST",
     "PSAT",
     "WIDA",
@@ -70,6 +71,7 @@
     "PM/FAST": { label: "PM / FAST", blurb: "Upcoming PM and FAST testing from today onward." },
     CTACE: { label: "CTACE", blurb: "Upcoming CTACE testing in the Media Center from today onward." },
     AP: { label: "AP Exams", blurb: "Upcoming AP exam dates from today onward." },
+    Exams: { label: "Midterm / Final Exams", blurb: "Upcoming midterm and final exam days from today onward." },
     Retakes: { label: "Retakes", blurb: "Upcoming retake and make-up testing from today onward." },
     WIDA: { label: "WIDA", blurb: "Upcoming WIDA testing from today onward." },
     PSAT: { label: "PSAT", blurb: "Upcoming PSAT and related dates from today onward." },
@@ -254,12 +256,17 @@
 
     const exam = isExamNotes(entry.notes);
     const notes = entry.notes;
+    const examDetail = String(notes || "")
+      .replace(/^exams?\s*[·:\-–—]?\s*/i, "")
+      .trim();
     switch (entry.dayType) {
       case "white":
         return {
           title: exam ? "White Day · Exams" : "White Day",
-          detail: exam ? "Exam day · Periods 1–4" : "Regular schedule · Periods 1–4",
-          periods: "Periods 1–4",
+          detail: exam
+            ? examDetail || "Exam day · Periods 1–4"
+            : "Regular schedule · Periods 1–4",
+          periods: exam && examDetail ? examDetail : "Periods 1–4",
           tone: "white",
           exam,
           notes,
@@ -267,8 +274,10 @@
       case "blue":
         return {
           title: exam ? "Blue Day · Exams" : "Blue Day",
-          detail: exam ? "Exam day · Periods 5–8" : "Regular schedule · Periods 5–8",
-          periods: "Periods 5–8",
+          detail: exam
+            ? examDetail || "Exam day · Periods 5–8"
+            : "Regular schedule · Periods 5–8",
+          periods: exam && examDetail ? examDetail : "Periods 5–8",
           tone: "blue",
           exam,
           notes,

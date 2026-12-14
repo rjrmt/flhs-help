@@ -1060,7 +1060,7 @@
         if (key === scannerLastKey && now - scannerLastAt < 2000) return false;
         scannerLastKey = key;
         scannerLastAt = now;
-        input.value = String(raw || "").trim();
+        input.value = window.flhsLenovoSerial.stripDelimiters(raw);
         lookup(raw, { fromScanner: true });
         return true;
       }
@@ -1191,6 +1191,8 @@
         const burst = now - lastKey < 45 && lastKey !== 0;
         lastKey = now;
         window.clearTimeout(timer);
+        const stripped = window.flhsLenovoSerial.stripDelimiters(input.value);
+        if (stripped !== input.value) input.value = stripped;
         const raw = input.value;
         const cleaned = clean(raw);
         if (window.flhsLenovoSerial.isComplete(raw) || looksLikeRoom(cleaned)) {
