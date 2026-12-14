@@ -1191,9 +1191,9 @@
         const burst = now - lastKey < 45 && lastKey !== 0;
         lastKey = now;
         window.clearTimeout(timer);
-        const value = clean(input.value);
-        if (value.length >= 7 || looksLikeRoom(value)) {
-          const raw = input.value;
+        const raw = input.value;
+        const cleaned = clean(raw);
+        if (window.flhsLenovoSerial.isComplete(raw) || looksLikeRoom(cleaned)) {
           timer = window.setTimeout(() => lookup(raw), burst ? 40 : 220);
         }
       });

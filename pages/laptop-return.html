@@ -1017,8 +1017,8 @@
         const burst = now - lastKey < 45 && lastKey !== 0;
         lastKey = now;
         window.clearTimeout(timer);
-        if (clean(input.value).length >= 7) {
-          const value = input.value;
+        const value = input.value;
+        if (window.flhsLenovoSerial.isComplete(value)) {
           timer = window.setTimeout(() => lookup(value), burst ? 40 : 220);
         }
       });
